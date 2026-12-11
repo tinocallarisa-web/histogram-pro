@@ -1,4 +1,6 @@
-# Certification Notes — Histogram Pro v1.6.0.0
+# Certification Notes — Histogram Pro v1.7.0.0
+
+> The text pasted into Partner Center is `CERTIFICATION-NOTES-SHORT.txt` (1.7.0.0). This long version keeps the history.
 
 The short version to paste into Partner Center is
 [`docs/CERTIFICATION-NOTES-SHORT.txt`](./docs/CERTIFICATION-NOTES-SHORT.txt), written to fit the

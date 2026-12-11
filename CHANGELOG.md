@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - **Font and size for every text.** Axis labels and axis titles (each with their own), the labels of the mean, median, quartile, benchmark and normal-curve lines, the range bar (minimum and maximum boxes, shortcuts and summary), zone labels, value labels, legend, small-multiple titles, the statistics panel and annotations each have a *Font* and a *Font size*. The range bar grows with its text. Free, except on the cards that are Pro.
-- **Annotations (Pro).** A new *Annotation* field: a text measure whose value, on the rows that have one, is shown as a note beside the bar that holds them — "Supplier strike", "New warehouse". Notes are placed clear of the bars, with a leader line and a dot. *Annotations* card: show, maximum notes (0–12, default 5), font, size, text colour, background and line colour. The note also appears in the bar's tooltip.
+- **Annotations (Pro).** A new *Annotation* field: a text measure whose value, on the rows that have one, is shown as a note beside the bar that holds them — "Supplier strike", "New warehouse". One note per bar, with *(+N)* when it holds more; notes are written from left to right up to the maximum, clear of the bars, with a leader line and a dot. The tooltip of the bar shows the first note and *(+N)*. *Annotations* card: show, maximum notes (0–12, default 5), font, size, text colour, background and line colour.
 - **Strip plot (Pro).** One dot per row under the axis, so the rows behind each bar are visible — gaps, clusters and single extreme values a bar hides. Dot size, colour and opacity. Above 5,000 rows, evenly spaced rows of the sorted data are drawn. The dots dim with the range bar, the selection and cross-highlighting, as the bars do.
 - **Line width.** Mean, median, P25/P75, normal curve (Pro) and cumulative line (Pro), from 0.5 to 8. The legend draws each line at its width; the dots of the cumulative line follow it.
 - **Background card.** A colour for the whole visual (empty = the style's) and *Transparent*. With small multiples, the style's background goes on each panel and the visual stays transparent, so the panel background and the visual background are set independently.
@@ -18,7 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- **Text sizes are in points**, like the native visuals. The default sizes are new (9 pt for axis, labels and legend; 10 pt for axis titles and small-multiple titles; 7 pt as the minimum). A size you typed by hand keeps its number and looks about a third larger. The default font is the one shared by the TCViz visuals.
+- **Text sizes are in points**, like the native visuals. The default sizes are new (9 pt for axis, labels and legend; 10 pt for axis titles and small-multiple titles; 8 pt for annotations; 7 pt as the minimum, which can be set from 5 to 24 pt). A size you typed by hand keeps its number and looks about a third larger. The default font is the one shared by the TCViz visuals.
 - **The chart shrinks as a whole in small tiles.** Below 760 × 440 px the chart is drawn at its full layout and scaled down (to 60 % at most), so it keeps its proportions instead of losing the plot to the axes. Text is never drawn below the minimum size.
 - **Report-size layout.** The labels of the mean, median and quartile lines share a row when they do not touch, instead of one row per line. When value labels would overlap on narrow bars, the label of the taller bar is kept; every value is still in the tooltip. The note *"Axis clipped to the long tail"* has its own band and no longer covers the axis. The statistics panel is as wide as its text.
 - **Pro preview watermark.** It now also says how to get Pro: *"1-month free trial: Buy now"*. No price, because it depends on the country.
@@ -43,7 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- **Pro preview watermark.** It is now the common TCViz watermark: *"Pro preview"* and the Pro features in use, centred, never covering the data. As before, it only appears while editing without a licence.
+- **Pro preview watermark.** It is now the common TCViz watermark: *"Pro preview"* and the Pro features in use, centred over the chart; it never changes or hides any value. As before, it only appears while editing without a licence.
 - **Statistics panel in small tiles (Pro).** It no longer covers the bars: when the six lines would take more than 40 % of the chart height it shows n, μ and M only, and in very small tiles it is not drawn (the tooltip of each bar still gives the figures).
 
 ---

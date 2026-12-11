@@ -21,7 +21,7 @@ inside what looks like one.
 **The problem it solves**
 An average is a single number standing in for thousands of rows, and it hides everything
 that matters: the long tail, the second peak, the cluster of near-zeros. Power BI has no
-native histogram, so the usual answer is a calculated column of bins in DAX — which fixes
+native histogram visual, so the usual answer is a calculated column of bins in DAX — which fixes
 the bin count at design time, has to be rewritten to change it, and gives you no mean, no
 median and no quartiles.
 
@@ -36,7 +36,7 @@ Anyone who has to answer "is this normal?" — pricing and discount analysis, re
 resolution times, basket sizes, consumption, quality control, credit exposure.
 
 **At a glance**
-- The distribution over your whole table, not a sample — verified at 500,000 rows
+- The distribution over your whole table, not a sample — tested at 500,000 rows
 - Mean, median, quartiles and IQR without a line of DAX
 - Value zones that say what share of rows and of value sits in each range
 - Small multiples on shared bins and a shared scale
@@ -54,7 +54,7 @@ Everything below is free except the items marked **(Pro)**.
 ### The distribution
 - A numeric measure binned and drawn, with axis titles, grid and font size under your control
 - **Your whole table.** Power BI hands a visual 30,000 rows at a time; Histogram Pro asks
-  for the following segments and combines them. Verified at 500,000 rows.
+  for the following segments and combines them. Tested at 500,000 rows.
 - **An axis built for skewed data.** Amounts, response times and consumption have long
   tails: with the axis running from minimum to maximum, one extreme value pushes every
   other row into the first bar. The axis focuses on where the data lives instead — and
@@ -79,7 +79,7 @@ Everything below is free except the items marked **(Pro)**.
 - A benchmark line for a target or SLA, with its own value, colour and label, and the bars
   coloured by which side they fall on
 - A legend, on top or along the bottom, with editable labels, font, size and colour
-- A width for every line, from 0.5 to 8
+- A width for every line, from 0.5 to 8 (normal curve and cumulative line: Pro)
 - **(Pro)** Normal curve overlay, to check the distribution against a normal of the same
   mean and deviation
 - **(Pro)** Statistics panel on the chart: n, mean, median, standard deviation, min and max
@@ -90,10 +90,10 @@ Everything below is free except the items marked **(Pro)**.
 - **(Pro)** Six style templates: Boardroom, Ledger, Editorial, Signal, Aurora and Terrace
 - IBCS monochrome mode for standards-based reporting
 - A font and a size in points for every text; in small tiles the chart shrinks as a whole
-  and labels never overlap
+  and value labels never overlap
 - A background for the whole visual, or transparent; with small multiples, each panel keeps its own
 - Copy or paste format, to give another Histogram Pro the same look
-- Backgrounds for the statistics panel and the labels, so they read over any bar
+- Backgrounds for the line labels, so they read over any bar; **(Pro)** the statistics panel background
 - **(Pro)** Bar colour with conditional formatting (fx), opacity, border colour and width,
   and the gap between bars
 - **(Pro)** Value labels above the bars, with size, colour and an optional percentage
@@ -153,7 +153,7 @@ and the link to obtain a licence. In reading view the free chart is shown.
 ## TAB 3: TECHNICAL
 
 **Specs**
-- Platform: Power BI Desktop, Service and mobile
+- Platform: Power BI Desktop and Service
 - Interface: 12 languages, following Power BI's language
 
 **Field wells**
@@ -161,12 +161,13 @@ and the link to obtain a licence. In reading view the free chart is shown.
 - **Detail (rows)** (grouping) — the row-level field. Enables per-row counting,
   cross-filtering and drill-down.
 - **Small multiples** (grouping, Pro) — one histogram per value
+- **Annotation** (measure, Pro) — a text measure; its notes are written beside the bars
 - **Tooltips** (measures) — extra figures on hover, shown as averages over the bin
 
 **Data volume**
 The data reduction window is 30,000 rows; the visual requests the following segments
 through `fetchMoreData` and combines them, so the distribution is computed over every row.
-Verified at 500,000. **Power BI Desktop is the exception:** it cannot stream segments to a
+Tested at 500,000. **Power BI Desktop is the exception:** it cannot stream segments to a
 custom visual, so it draws the first 30,000 and says so on the chart.
 
 **Cross-filtering**
@@ -175,7 +176,9 @@ scalars — the mechanism native slicers use for large value lists. It handles u
 distinct values in one click, measured as the practical ceiling over a live connection to
 a semantic model. Above that the visual says so rather than filtering part of the bar:
 filtering a subset would leave the rest of the report showing figures that do not match
-what was clicked, and nothing on screen would reveal it.
+what was clicked, and nothing on screen would reveal it. With a hierarchy in Detail, or a
+model with no table and column to filter, the bar is selected through Power BI's selection,
+up to 1,000 rows; the filter and that selection are never active at the same time.
 
 **Privacy**
 No telemetry, no analytics, no CDN, no endpoints of any kind. All calculation and
@@ -224,7 +227,7 @@ export — never prompt a paying customer to buy what they already own.
 
 ### 1.2.0.0 — September 2026
 - **Added:** the distribution is computed over the whole table, streaming the data
-  segments Power BI hands over 30,000 rows at a time — verified at 500,000
+  segments Power BI hands over 30,000 rows at a time — tested at 500,000
 - **Added:** an axis built for skewed data, focusing on where the data lives instead of
   following a single extreme value, without discarding a single row
 - **Added:** cross-filtering by the bar, up to 10,000 distinct values in one click

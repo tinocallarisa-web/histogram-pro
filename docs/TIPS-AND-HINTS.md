@@ -37,8 +37,8 @@ Full documentation, with search: https://tinocallarisa-web.github.io/histogram-p
 - **Style template** — Report theme (default) and Classic are free; Boardroom, Ledger,
   Editorial, Signal, Aurora and Terrace are *(Pro)*; bring back the setup guide; **copy or
   paste format** to another Histogram Pro
-- **Histogram** — bin count *(Pro)*, outlier trimming *(Pro)*, bar colour with **fx**
-  conditional formatting, opacity, border and gap *(Pro)*
+- **Histogram** — bin count *(Pro)*, outlier trimming *(Pro)*; bar colour with **fx**
+  conditional formatting, opacity, border and gap (all *Pro*)
 - **Range bar** — show it, its colour, font and size; shortcuts and summary, colours inside
   and outside the range *(Pro)*
 - **Axes** — axis text colour, grid colour, font and size, X and Y axis titles with their
@@ -122,9 +122,9 @@ meets the SLA" without counting bars.
 
 | | |
 |---|---|
-| Rows | **Your whole table.** Power BI hands a visual 30,000 rows at a time; the visual asks for the following segments and combines them. Verified at 500,000. |
+| Rows | **Your whole table.** Power BI hands a visual 30,000 rows at a time; the visual asks for the following segments and combines them. Tested at 500,000. |
 | Bins | 10 in Free, **2 to 100** with Pro |
-| Cross-filter | **Up to 10,000 distinct values in one click** |
+| Cross-filter | **Up to 10,000 distinct values in one click** (1,000 rows with a hierarchy in Detail) |
 
 **Power BI Desktop is the exception on row count.** It cannot stream data segments to a
 custom visual, so it draws the first 30,000 and says so on the chart. Publish the report to
@@ -185,8 +185,8 @@ Detail (rows) and is not shown in drill mode.
   to add, Escape to clear, Shift+F10 for the context menu. The focus outline takes the
   colour and width set in *Accessibility*.
 
-When a bar holds more than 10,000 distinct values the visual says so instead of filtering
-part of it. Raise the bin count so each bar covers fewer rows.
+When a bar holds more than 10,000 distinct values — or more than 1,000 rows with a hierarchy
+in Detail — the visual says so instead of filtering part of it. Raise the bin count so each bar covers fewer rows.
 
 ---
 

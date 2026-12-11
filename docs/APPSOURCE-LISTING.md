@@ -18,7 +18,7 @@ Histogram with value zones, small multiples, mean, median and quartiles. No DAX.
 
 ## Long description
 
-*(4448 characters in text; limit 4,700 in text, 5,000 once converted to HTML)*
+*(4466 characters in text; limit 4,700 in text, 5,000 once converted to HTML)*
 
 ```
 Every other visual on the page tells you how much. A histogram tells you how it is spread
@@ -26,7 +26,7 @@ Every other visual on the page tells you how much. A histogram tells you how it 
 inside what looks like one.
 
 An average is a single number standing in for thousands of rows, and it hides everything
-that matters. Power BI has no native histogram, so the usual answer is a calculated column
+that matters. Power BI has no native histogram visual, so the usual answer is a calculated column
 of bins in DAX: it fixes the bin count at design time and gives you no mean, no median
 and no quartiles.
 
@@ -39,20 +39,20 @@ WHAT'S NEW IN 1.7.0.0
   values a bar hides.
 • Annotations (Pro): a text measure writes its notes beside the bars that hold those rows.
 • Font and size for every text, line widths, and copy or paste format.
-• In small tiles the chart shrinks as a whole and labels never overlap.
+• In small tiles the chart shrinks as a whole; value labels never overlap.
 
 WHAT YOU GET
 
 • The distribution over your whole table, not a sample: Power BI's 30,000-row segments
-  are combined (verified at 500,000 rows; Desktop draws the first 30,000 and says so).
+  are combined (tested at 500,000 rows; Desktop draws the first 30,000 and says so).
 • An axis built for skewed data: one extreme value no longer pushes every other row into
   the first bar. The axis focuses on where the data lives, and every row is still counted.
 • Mean and median lines, quartiles and IQR shading, without a line of DAX
 • A benchmark line for a target or SLA, with the bars coloured by which side they fall on
-• Range bar: drag two handles or type a minimum and maximum to filter the report, up to
-  10,000 distinct values. With small multiples, one bar filters every panel.
+• Range bar: drag two handles or type a minimum and maximum to filter the report. With
+  small multiples, one bar filters every panel.
 • Cross-filtering by the bar: one click filters the report by every row behind it, up to
-  10,000 distinct values at once. Ctrl+click adds bars; the selection stays visible and
+  10,000 distinct values at once (1,000 rows with a hierarchy in Detail). Ctrl+click adds bars; the selection stays visible and
   bookmarks restore it.
 • Follows your report's theme, as a native visual does, and can be formatted on the canvas
 • Drill-up and drill-down when Detail (rows) holds a hierarchy
@@ -126,7 +126,7 @@ Support: support@tcviz.com
 
 ---
 
-## Plan description (Partner Center → plan histogram-pro → Plan listing)
+## Plan description (Partner Center → plan histogram-pro-tcviz → Plan listing)
 
 *(Rule of 11-12-2026: what Pro adds, then how to buy, then the licensing page. No price.)*
 

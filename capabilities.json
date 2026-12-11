@@ -43,6 +43,13 @@
   ],
   "dataViewMappings": [
     {
+      "conditions": [
+        {
+          "annotation": {
+            "max": 1
+          }
+        }
+      ],
       "categorical": {
         "categories": {
           "select": [

@@ -1028,6 +1028,7 @@ export class Visual implements IVisual {
             .attr("x", width - 6).attr("y", height - 4)
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#90A4AE")
+            // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
             .attr("class", "hp-notice").attr("font-size", this.noticeFs)
             .text(this.tf("UI_Clamp", "Axis clipped to the long tail · the last bar holds everything above {0}", hiLabel));
     }
@@ -1042,6 +1043,7 @@ export class Visual implements IVisual {
             .attr("x", width - 6).attr("y", 12)
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#B26A00")
+            // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
             .attr("class", "hp-notice").attr("font-size", this.noticeFs)
             .text(txt);
     }
@@ -1402,7 +1404,8 @@ export class Visual implements IVisual {
         this.painting = false;
         this.svg.attr("width", width).attr("height", height).style("font-family", FONT_STACK);
 
-        if (!dataView?.categorical?.values?.[0]) {
+        // 1.7: sin campo en Values, la pantalla de inicio, aunque haya algo en Annotation o Tooltips (antes se dibujaba esa columna).
+        if (!dataView?.categorical?.values?.some(v => v.source.roles?.["measure"])) {
             this.showLandingPage(width, height);
             return;
         }
@@ -2186,6 +2189,7 @@ export class Visual implements IVisual {
             for (const zl0 of zoneLabels) {
                 const avail = zl0.x1 - zl0.x0 - 8;
                 const el = zl.append("text").attr("x", zl0.x0 + 4).attr("y", zfs + 2)
+                    // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
                     .attr("font-size", zfs).attr("font-weight", "600")
                     .attr("fill", isHighContrast ? zl0.color : (settings.zLabelColor || readableOn(zl0.color, behind)));
                 let ok = false;
@@ -2435,6 +2439,7 @@ export class Visual implements IVisual {
                     lg.append("text")
                         .attr("x", cx + iconW + gap)
                         .attr("y", cy + fs * 0.35)   // optical vertical alignment
+                        // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
                         .attr("fill", textFill).attr("font-size", fs)
                         .attr("pointer-events", "none")
                         .text(item.label);
@@ -2588,6 +2593,7 @@ export class Visual implements IVisual {
         rg.append("line").attr("x1", 0).attr("x2", plotW).attr("stroke", o.axisColor).attr("stroke-opacity", 0.35).attr("stroke-width", 3).attr("stroke-linecap", "round");
         const seg = rg.append("line").attr("stroke", o.accent).attr("stroke-width", 3).attr("stroke-linecap", "round");
         const inputH = Math.round(o.fs + 8);
+        // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
         const label = rg.append("text").attr("y", 13 + inputH * 0.55).attr("font-size", o.fs).style("font-family", o.ff).attr("fill", o.axisColor).attr("pointer-events", "none");
 
         const hit = rg.append("rect").attr("x", -8).attr("y", -10).attr("width", plotW + 16).attr("height", 20)
@@ -2634,6 +2640,7 @@ export class Visual implements IVisual {
             const inp = this.lienzo.append("input").classed("hp-range-input", true)
                 .attr("type", "text").attr("inputmode", "decimal").attr("aria-label", aria).attr("placeholder", side === "lo" ? this.t("UI_Min", "Min") : this.t("UI_Max", "Max"))
                 .style("position", "absolute").style("left", `${o.left + x}px`).style("top", `${o.top + o.y + 13}px`)
+                // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
                 .style("width", `${Math.round(62 * o.fs / 12)}px`).style("height", `${inputH}px`).style("padding", "0 4px").style("box-sizing", "border-box")
                 .style("font-size", o.fs + "px").style("font-family", o.ff).style("color", o.axisColor).style("background", "transparent")
                 .style("border", `1px solid ${o.axisColor}`).style("border-radius", "4px")
@@ -2764,6 +2771,7 @@ export class Visual implements IVisual {
                 .attr("tabindex", 0).attr("role", "button").attr("aria-pressed", on ? "true" : "false").attr("aria-label", c.name);
             const r = b.append("rect").attr("y", -2).attr("height", chipH).attr("rx", chipH / 2)
                 .attr("fill", on ? o.accent : "transparent").attr("stroke", on ? o.accent : o.axisColor).attr("stroke-opacity", on ? 1 : 0.5);
+            // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
             const t = b.append("text").attr("x", chipPad).attr("y", chipH / 2 - 2 + o.fs * 0.35).attr("font-size", o.fs).style("font-family", o.ff).attr("fill", on ? (o.hc ? (this.pal().background?.value ?? "#000000") : "#FFFFFF") : o.axisColor).text(c.name);
             if (on && !o.hc) {
                 // Text on the accent: dark when the accent is light.
@@ -2789,6 +2797,7 @@ export class Visual implements IVisual {
                 this.tf("UI_ZoneRows", "{0} of rows", this.pct(100 * inRange.length / Math.max(1, o.rows.length)))];
             if (o.sum > 0 && sum >= 0) parts.push(this.tf("UI_ZoneValue", "{0} of value", this.pct(100 * sum / o.sum)));
             const line = g.append("text").attr("class", "hp-range-sum").attr("x", plotW).attr("y", o.y + 24 + inputH + o.fs - 1).attr("text-anchor", "end")
+                // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
                 .attr("font-size", o.fs).style("font-family", o.ff).attr("font-weight", "600").attr("fill", o.axisColor).text(parts.join(" · "));
             if (((line.node() as SVGTextElement).getComputedTextLength?.() ?? 0) > plotW - cx - 8) line.text(parts.slice(1).join(" · "));
             if (((line.node() as SVGTextElement).getComputedTextLength?.() ?? 0) > plotW - cx - 8) line.remove();
@@ -2887,6 +2896,7 @@ export class Visual implements IVisual {
         const bg = hc ? hcBg : (s.annBg || s.labelBgColor || "#FFFFFF");
         const font = s.annFont ? fontStack(s.annFont) : FONT_STACK;
         const ng = g.append("g").attr("class", "hp-notes").attr("pointer-events", "none").attr("aria-hidden", "true");
+        // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
         const regla = ng.append("text").style("font-size", fs + "px").style("font-family", font).style("visibility", "hidden");
         const mide = (t: string): number => {
             const n = regla.text(t).node() as SVGTextElement;
@@ -2962,6 +2972,7 @@ export class Visual implements IVisual {
                 nota.append("rect").attr("x", c.x).attr("y", c.y).attr("width", c.w).attr("height", c.h).attr("rx", 3)
                     .attr("fill", bg).attr("stroke", line).attr("stroke-width", hc ? 2 : 0.75);
                 lineas.forEach((l, i) => nota.append("text").attr("x", c.x + padX).attr("y", c.y + padY + lh * i + fs * 0.95)
+                    // tipografia: px (el tamaño ya viene en px: ptToPx una sola vez en render)
                     .style("font-size", fs + "px").style("fill", ink).text(l));
                 puestas.push(c);
                 hilos.push([it.x, ay, fin[0], fin[1]]);

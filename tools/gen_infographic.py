@@ -32,7 +32,22 @@ P = {p["id"]: p for p in I.productos()}["histogram-pro"]
 P["freemium"]["free"] = P["freemium"]["free"].replace("high contrast and twelve languages", "an Accessibility card (high contrast, focus, minimum text size) and twelve languages")
 assert "Accessibility card" in P["freemium"]["free"]
 # 1.7: la ficha web sigue en 1.6 hasta que se publique; las dos funciones Pro nuevas van primero en la infografía.
-P["freemium"]["pro"] = ["Strip plot: one dot per row under the axis", "Annotations from a text measure, beside the bars"] + P["freemium"]["pro"]
+P["freemium"]["pro"] = ["Strip plot: one dot per row under the axis", "Annotations from a text measure, beside the bars",
+                        "Value zones with their share of rows and of value", "Small multiples on shared bins and scale",
+                        "Bin count from 2 to 100 and outlier trimming", "Statistics panel, normal curve, cumulative line",
+                        "Six styles and range shortcuts", "Bar colour with fx, value labels"]
+# Auditoría 11-12: la ficha web (1.6) da Detail como opcional, la curva normal como gratis y empieza por Values. Aquí, lo cierto.
+P["tagline"] = "Distribution histogram with mean, median, quartiles and a benchmark; normal curve with Pro."
+for r in P["dataRoles"]:
+    if r["role"].startswith("Detail"):
+        r["required"], r["desc"] = True, "Required: the row-level field (order, ticket, customer). Each value is one row of the distribution."
+    if r["role"].startswith("Small multiples"):
+        r["desc"] = "One histogram per value, on shared bins and scale."
+P["dataRoles"].append({"role": "Annotation (Pro)", "kind": "Measure", "required": False, "desc": "A text measure: notes written beside the bars."})
+P["quickStart"] = ["Put the row-level field (Order ID, Ticket, Customer) in Detail (rows).",
+                   "Put the number to distribute in Values: the histogram renders with mean and median lines.",
+                   "Add a benchmark line for your target or SLA value.",
+                   "With a licence, tune the bin count, add value zones, the strip plot and annotations."]
 DATOS = "Sample data: Begudes Nord, a fictitious drinks company"
 
 
@@ -91,7 +106,7 @@ try:
     I.EXP = exp
     viejo = "Sample report on Begudes Nord, a fictitious drinks company — Power BI Desktop, TCViz theme"
     assert viejo in ficha
-    ficha = ficha.replace(viejo, DATOS + " — drawn by the visual, Report theme, free tier")
+    ficha = ficha.replace(viejo, "Begudes Nord, a fictitious company — Report theme, free tier")   # en una línea: si ocupa dos, el último pozo se corta
     h1 = os.path.join(OUT, "infographic.html")
     open(h1, "w", encoding="utf-8").write(ficha)
     render(h1, "infographic")

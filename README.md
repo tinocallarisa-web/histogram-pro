@@ -33,7 +33,7 @@ a pipeline of steady mid-range deals, with hundreds of small ones plus three eno
 outliers, or with two distinct customer segments that never overlap. The card looks the
 same in all three cases.
 
-A histogram answers that immediately, and Power BI has no native one. The usual
+A histogram answers that immediately, and Power BI has no native histogram visual. The usual
 workaround — pre-binning in the model, a helper table, a column chart dressed up as a
 histogram — is rigid, and the bin count stops being something you can think with.
 
@@ -101,11 +101,11 @@ revenue.
 the bins and the vertical scale, so bars compare across panels; the statistics are
 computed per panel.
 
-**Normal curve overlay** — a reference for how far the distribution departs from a
+**Normal curve overlay** (Pro) — a reference for how far the distribution departs from a
 bell shape. It is an eyeball aid, not a normality test, and is best read as "obviously
 not normal" rather than "normal".
 
-**Statistics panel** — n, mean, median, standard deviation, min and max in the corner of
+**Statistics panel** (Pro) — n, mean, median, standard deviation, min and max in the corner of
 the visual, so an analytical page does not need a row of cards repeating them.
 
 **Strip plot** (Pro) — one dot per row in a band under the axis, so the gaps, clusters
@@ -114,10 +114,10 @@ and single extreme values a bar hides are visible.
 **Annotations** (Pro) — a text measure in *Annotation* writes its notes beside the bars
 that hold those rows ("Supplier strike", "New warehouse"), placed clear of the bars.
 
-**Formatting** — a font and a size in points for every text; bar colour, opacity, border
-and gap; line widths; axis and grid styling; value labels; backgrounds for the visual,
-the panels, the statistics panel and the labels; legend position; bar colouring by
-benchmark; **copy or paste format** from one Histogram Pro to another; and an **IBCS
+**Formatting** — a font and a size in points for every text; line widths; axis and grid
+styling; backgrounds for the visual and the labels; legend position; bar colouring by
+benchmark; with Pro, bar colour, opacity, border and gap, value labels, and the panel and
+statistics-panel backgrounds; **copy or paste format** from one Histogram Pro to another; and an **IBCS
 mode** for teams standardised on that notation. In small tiles the chart shrinks as a
 whole instead of losing the plot to the axes.
 
@@ -154,9 +154,9 @@ whole instead of losing the plot to the axes.
 
 | | |
 |---|---|
-| Rows | **Your whole table.** Power BI hands a visual 30,000 rows at a time; the visual asks for the following segments and combines them. Verified at 500,000. |
+| Rows | **Your whole table.** Power BI hands a visual 30,000 rows at a time; the visual asks for the following segments and combines them. Tested at 500,000. |
 | Bins | 10 in Free, **2 to 100** with Pro |
-| Cross-filter | **Up to 10,000 distinct values in one click** |
+| Cross-filter | **Up to 10,000 distinct values in one click** (1,000 rows with a hierarchy in Detail) |
 
 Power BI Desktop is the exception on row count: it cannot stream data segments to a
 custom visual, so it draws the first 30,000 and says so on the chart. Publish to the
