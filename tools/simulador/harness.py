@@ -41,7 +41,7 @@ window.powerbi = { visuals: { plugins: {} }, extensibility: {} };
 """
 
 
-def dv(objects=None, dyn=None, panel=False, n=900):
+def dv(objects=None, dyn=None, panel=False, n=900, notes=None):
     """dyn: None, 'uniform' (todas '#,0.0 "cases"') o 'mixed' (dos cadenas)."""
     rnd = random.Random(11)
     ids, val, vobj, pan = [], [], [], []
@@ -56,8 +56,12 @@ def dv(objects=None, dyn=None, panel=False, n=900):
     if panel: cats.append({"source": {"displayName": "Channel", "queryName": "D.Channel", "roles": {"panel": True}}, "values": pan})
     v = {"source": {"displayName": "Cases per delivery", "queryName": "Sum(D.Cases)", "roles": {"measure": True}, "isMeasure": True, "format": "#,0.0"}, "values": val}
     if dyn: v["objects"] = vobj
-    return {"metadata": {"columns": [c["source"] for c in cats] + [v["source"]], "objects": objects or {}},
-            "categorical": {"categories": cats, "values": [v]}}
+    vals = [v]
+    if notes:   # {índice de fila: texto}
+        vals.append({"source": {"displayName": "Note", "queryName": "Note", "roles": {"annotation": True}, "isMeasure": True},
+                     "values": [notes.get(k) for k in range(n)]})
+    return {"metadata": {"columns": [c["source"] for c in cats] + [x["source"] for x in vals], "objects": objects or {}},
+            "categorical": {"categories": cats, "values": vals}}
 
 
 def check(name, ok, detail=""):
@@ -215,6 +219,25 @@ async def main():
         pg = await page(b, "sim_pro", dv({"style": {"copyFormat": True}}), 900, 520, view=1, name="23_panel_formato")
         on = await pg.evaluate("() => !!document.querySelector('.tcviz-fmt, .tcviz-plantilla, [class*=formato]')")
         check("copyFormat editando: el panel aparece", on)
+        await pg.close()
+        notas = {5: "Our flagship store", 17: "Campaign week: double orders", 40: "New route"}
+        pg = await page(b, "sim_pro", dv(notes=notas), 900, 520, name="24_anotaciones")
+        nn = await pg.evaluate("() => [document.querySelectorAll('.hp-note rect').length, document.querySelectorAll('.hp-note circle').length]")
+        check("anotaciones: un punto por barra con nota y su nota escrita", nn[1] >= 2 and nn[0] >= 1, str(nn))
+        await pg.close()
+        pg = await page(b, "sim_free", dv(notes=notas), 900, 520, view=0)
+        nn = await pg.evaluate("() => document.querySelectorAll('.hp-note').length")
+        check("anotaciones sin licencia en lectura: no se dibujan", nn == 0, str(nn))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"stripPlot": {"show": True}}), 900, 520, name="25_tira_puntos")
+        st = await pg.evaluate("() => [document.querySelectorAll('.hp-strip circle').length, document.querySelector('.hp-axis').getAttribute('transform')]")
+        check("tira de puntos: un punto por fila (900) y el eje bajo la franja", st[0] == 900, str(st))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"stripPlot": {"show": True}}, n=12000), 900, 520)
+        st = await pg.evaluate("() => document.querySelectorAll('.hp-strip circle').length")
+        check("tira con 12.000 filas: tope de 5.000 puntos", st == 5000, str(st))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"stripPlot": {"show": True}}), 456, 264, name="26_tira_pequeno")
         await pg.close()
         pg = await page(b, "sim_pro", dv({"style": {"copyFormat": True}}), 900, 520, view=0)
         on = await pg.evaluate("() => !!document.querySelector('.tcviz-fmt, .tcviz-plantilla, [class*=formato]')")

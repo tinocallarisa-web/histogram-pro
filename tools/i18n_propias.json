@@ -1560,5 +1560,181 @@
   "書式のコピーまたは貼り付け",
   "复制或粘贴格式",
   "서식 복사 또는 붙여넣기"
+ ],
+ "Annotation (Pro)": [
+  "Anotação (Pro)",
+  "Annotation (Pro)",
+  "Anmerkung (Pro)",
+  "Annotazione (Pro)",
+  "Aantekening (Pro)",
+  "Adnotacja (Pro)",
+  "注釈 (Pro)",
+  "批注 (Pro)",
+  "주석(Pro)"
+ ],
+ "A text measure: the note to write over that row's value. Blank for the rows without a note.": [
+  "Uma medida de texto: a nota a escrever sobre o valor dessa linha. Em branco para as linhas sem nota.",
+  "Une mesure texte : la note à écrire sur la valeur de cette ligne. Vide pour les lignes sans note.",
+  "Ein Textmeasure: die Notiz über dem Wert dieser Zeile. Leer für Zeilen ohne Notiz.",
+  "Una misura di testo: la nota da scrivere sul valore di quella riga. Vuota per le righe senza nota.",
+  "Een tekstmeting: de notitie bij de waarde van die rij. Leeg voor rijen zonder notitie.",
+  "Miara tekstowa: notatka nad wartością tego wiersza. Pusta dla wierszy bez notatki.",
+  "テキストのメジャー: その行の値の上に書くメモ。メモのない行は空白。",
+  "文本度量值：写在该行数值上方的备注。没有备注的行留空。",
+  "텍스트 측정값: 해당 행의 값 위에 쓸 메모. 메모가 없는 행은 비워 둡니다."
+ ],
+ "Annotations (Pro)": [
+  "Anotações (Pro)",
+  "Annotations (Pro)",
+  "Anmerkungen (Pro)",
+  "Annotazioni (Pro)",
+  "Aantekeningen (Pro)",
+  "Adnotacje (Pro)",
+  "注釈 (Pro)",
+  "批注 (Pro)",
+  "주석(Pro)"
+ ],
+ "Show annotations": [
+  "Mostrar anotações",
+  "Afficher les annotations",
+  "Anmerkungen anzeigen",
+  "Mostra annotazioni",
+  "Aantekeningen weergeven",
+  "Pokaż adnotacje",
+  "注釈を表示",
+  "显示批注",
+  "주석 표시"
+ ],
+ "Notes written on the chart (max)": [
+  "Notas escritas no gráfico (máx.)",
+  "Notes écrites sur le graphique (max.)",
+  "Notizen im Diagramm (max.)",
+  "Note scritte sul grafico (max)",
+  "Notities in de grafiek (max.)",
+  "Notatki na wykresie (maks.)",
+  "グラフに表示するメモの数 (最大)",
+  "图表上显示的备注数（最多）",
+  "차트에 표시할 메모 수(최대)"
+ ],
+ "Text color": [
+  "Cor do texto",
+  "Couleur du texte",
+  "Textfarbe",
+  "Colore testo",
+  "Tekstkleur",
+  "Kolor tekstu",
+  "テキストの色",
+  "文本颜色",
+  "텍스트 색"
+ ],
+ "Note background": [
+  "Fundo da nota",
+  "Arrière-plan de la note",
+  "Notizhintergrund",
+  "Sfondo della nota",
+  "Achtergrond van notitie",
+  "Tło notatki",
+  "メモの背景",
+  "备注背景",
+  "메모 배경"
+ ],
+ "Note line color": [
+  "Cor da linha da nota",
+  "Couleur de ligne de la note",
+  "Linienfarbe der Notiz",
+  "Colore linea della nota",
+  "Lijnkleur van notitie",
+  "Kolor linii notatki",
+  "メモの線の色",
+  "备注线条颜色",
+  "메모 선 색"
+ ],
+ "annotations": [
+  "anotações",
+  "annotations",
+  "Anmerkungen",
+  "annotazioni",
+  "aantekeningen",
+  "adnotacje",
+  "注釈",
+  "批注",
+  "주석"
+ ],
+ "Note": [
+  "Nota",
+  "Note",
+  "Notiz",
+  "Nota",
+  "Notitie",
+  "Notatka",
+  "メモ",
+  "备注",
+  "메모"
+ ],
+ "Strip plot (Pro)": [
+  "Faixa de pontos (Pro)",
+  "Bande de points (Pro)",
+  "Punktstreifen (Pro)",
+  "Striscia di punti (Pro)",
+  "Puntenstrook (Pro)",
+  "Pasek punktów (Pro)",
+  "ストリップ プロット (Pro)",
+  "条带点图 (Pro)",
+  "스트립 플롯(Pro)"
+ ],
+ "Show strip plot": [
+  "Mostrar faixa de pontos",
+  "Afficher la bande de points",
+  "Punktstreifen anzeigen",
+  "Mostra striscia di punti",
+  "Puntenstrook weergeven",
+  "Pokaż pasek punktów",
+  "ストリップ プロットを表示",
+  "显示条带点图",
+  "스트립 플롯 표시"
+ ],
+ "Dot size": [
+  "Tamanho do ponto",
+  "Taille des points",
+  "Punktgröße",
+  "Dimensione punti",
+  "Puntgrootte",
+  "Rozmiar punktu",
+  "点のサイズ",
+  "点大小",
+  "점 크기"
+ ],
+ "Dot color": [
+  "Cor do ponto",
+  "Couleur des points",
+  "Punktfarbe",
+  "Colore punti",
+  "Puntkleur",
+  "Kolor punktu",
+  "点の色",
+  "点颜色",
+  "점 색"
+ ],
+ "Opacity % (0 = automatic)": [
+  "Opacidade % (0 = automática)",
+  "Opacité % (0 = automatique)",
+  "Deckkraft % (0 = automatisch)",
+  "Opacità % (0 = automatica)",
+  "Dekking % (0 = automatisch)",
+  "Krycie % (0 = automatycznie)",
+  "不透明度 % (0 = 自動)",
+  "不透明度 %（0 = 自动）",
+  "불투명도 %(0 = 자동)"
+ ],
+ "strip plot": [
+  "faixa de pontos",
+  "bande de points",
+  "Punktstreifen",
+  "striscia di punti",
+  "puntenstrook",
+  "pasek punktów",
+  "ストリップ プロット",
+  "条带点图",
+  "스트립 플롯"
  ]
 }

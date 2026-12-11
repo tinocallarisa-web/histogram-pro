@@ -17,6 +17,14 @@
       "descriptionKey": "Role_category_Desc"
     },
     {
+      "displayName": "Annotation (Pro)",
+      "displayNameKey": "Role_annotation",
+      "name": "annotation",
+      "kind": "Measure",
+      "description": "A text measure: the note to write over that row's value. Blank for the rows without a note.",
+      "descriptionKey": "Role_annotation_Desc"
+    },
+    {
       "displayName": "Tooltips",
       "displayNameKey": "Role_tooltips",
       "name": "tooltips",
@@ -60,6 +68,11 @@
             {
               "bind": {
                 "to": "measure"
+              }
+            },
+            {
+              "bind": {
+                "to": "annotation"
               }
             },
             {
@@ -989,6 +1002,113 @@
           "displayNameKey": "Prop_valueLabels_showPercent",
           "type": {
             "bool": true
+          }
+        }
+      }
+    },
+    "annotations": {
+      "displayName": "Annotations (Pro)",
+      "displayNameKey": "Obj_annotations",
+      "properties": {
+        "show": {
+          "displayName": "Show annotations",
+          "displayNameKey": "Prop_annotations_show",
+          "type": {
+            "bool": true
+          }
+        },
+        "maxNotes": {
+          "displayName": "Notes written on the chart (max)",
+          "displayNameKey": "Prop_annotations_maxNotes",
+          "type": {
+            "numeric": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_annotations_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "fontSize": {
+          "displayName": "Font size",
+          "displayNameKey": "Prop_annotations_fontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "color": {
+          "displayName": "Text color",
+          "displayNameKey": "Prop_annotations_color",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "background": {
+          "displayName": "Note background",
+          "displayNameKey": "Prop_annotations_background",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "lineColor": {
+          "displayName": "Note line color",
+          "displayNameKey": "Prop_annotations_lineColor",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "stripPlot": {
+      "displayName": "Strip plot (Pro)",
+      "displayNameKey": "Obj_stripPlot",
+      "properties": {
+        "show": {
+          "displayName": "Show strip plot",
+          "displayNameKey": "Prop_stripPlot_show",
+          "type": {
+            "bool": true
+          }
+        },
+        "dotSize": {
+          "displayName": "Dot size",
+          "displayNameKey": "Prop_stripPlot_dotSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "color": {
+          "displayName": "Dot color",
+          "displayNameKey": "Prop_stripPlot_color",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "opacity": {
+          "displayName": "Opacity % (0 = automatic)",
+          "displayNameKey": "Prop_stripPlot_opacity",
+          "type": {
+            "numeric": true
           }
         }
       }

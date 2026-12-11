@@ -79,6 +79,8 @@ const BASE_DEFAULTS = {
     showCumulative: false, cumulativeColor: "#FF9F43",
     showStats: true, statsColor: "#B0BEC5",
     showValueLabels: false, vlFontSize: TEXT_DEFAULTS.dataLabel as number, vlFont: "", vlColor: "#E0E6FF", vlShowPercent: false,
+    annShow: true, annMax: 5, annFont: "", annSize: TEXT_DEFAULTS.note as number, annColor: "", annBg: "", annLine: "",
+    stripShow: false, stripDot: 2.5, stripColor: "", stripOpacity: 0,
     template: "report", rangeShow: true, rangeShortcuts: true, rangeColor: "", rangeInColor: "", rangeOutColor: "",
 };
 
@@ -220,6 +222,8 @@ interface Settings {
     showCumulative: boolean; cumulativeColor: string;
     showStats: boolean; statsColor: string;
     showValueLabels: boolean; vlFontSize: number; vlFont: string; vlColor: string; vlShowPercent: boolean;
+    annShow: boolean; annMax: number; annFont: string; annSize: number; annColor: string; annBg: string; annLine: string;
+    stripShow: boolean; stripDot: number; stripColor: string; stripOpacity: number;
     template: string; rangeShow: boolean; rangeShortcuts: boolean; rangeColor: string; rangeInColor: string; rangeOutColor: string;
 }
 
@@ -320,10 +324,33 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         showValueLabels: getValue<boolean>(obj, "valueLabels", "show", DEFAULTS.showValueLabels),
         vlFontSize: getValue<number>(obj, "valueLabels", "fontSize", DEFAULTS.vlFontSize),
         vlFont: getValue<string>(obj, "valueLabels", "fontFamily", DEFAULTS.vlFont),
+        annShow: getValue<boolean>(obj, "annotations", "show", DEFAULTS.annShow),
+        annMax: Math.min(12, Math.max(0, Math.round(Number(getValue<number>(obj, "annotations", "maxNotes", DEFAULTS.annMax)) || 0))),
+        annFont: getValue<string>(obj, "annotations", "fontFamily", DEFAULTS.annFont),
+        annSize: getValue<number>(obj, "annotations", "fontSize", DEFAULTS.annSize),
+        annColor: getColor(obj, "annotations", "color", DEFAULTS.annColor),
+        annBg: getColor(obj, "annotations", "background", DEFAULTS.annBg),
+        annLine: getColor(obj, "annotations", "lineColor", DEFAULTS.annLine),
+        stripShow: getValue<boolean>(obj, "stripPlot", "show", DEFAULTS.stripShow),
+        stripDot: Math.min(6, Math.max(1, Number(getValue<number>(obj, "stripPlot", "dotSize", DEFAULTS.stripDot)) || DEFAULTS.stripDot)),
+        stripColor: getColor(obj, "stripPlot", "color", DEFAULTS.stripColor),
+        stripOpacity: Math.min(100, Math.max(0, Number(getValue<number>(obj, "stripPlot", "opacity", DEFAULTS.stripOpacity)) || 0)),
         vlColor: getColor(obj, "valueLabels", "color", DEFAULTS.vlColor),
         vlShowPercent: getValue<boolean>(obj, "valueLabels", "showPercent", DEFAULTS.vlShowPercent),
     };
 }
+
+// ─── Anotaciones y tira de puntos (1.7) ───────────────────────────────────────
+
+/** Una nota por barra: el punto exacto del valor de su fila, el alto de la barra, el texto y cuántas notas más hay en ella. */
+interface NoteItem { x: number; y: number; text: string; more: number; }
+type StripRow = { value: number; origIndex: number; hl: boolean };
+interface StripCtx {
+    barOpacity: number; rActive: boolean; rActLo: number; rActHi: number; anySel: boolean; hasHighlights: boolean;
+    isSel: (d: any) => boolean; hc: boolean; hcFg: string;
+}
+/** Tope de puntos de la tira: por encima se dibuja uno de cada k valores ordenados (la densidad se conserva). */
+const STRIP_MAX = 5000;
 
 // ─── Accessibility (1.6) ──────────────────────────────────────────────────────
 
@@ -664,6 +691,8 @@ export class Visual implements IVisual {
             case "small multiples":  return this.t("Feat_panels", "small multiples");
             case "style templates":  return this.t("Feat_templates", "style templates");
             case "range shortcuts":  return this.t("Feat_shortcuts", "range shortcuts");
+            case "annotations":      return this.t("Feat_notes", "annotations");
+            case "strip plot":       return this.t("Feat_strip", "strip plot");
             default: return id;
         }
     }
@@ -768,6 +797,7 @@ export class Visual implements IVisual {
         ["style",       "template",    "style templates"],
         ["rangeBar",    "inColor",     "bar styling"],
         ["rangeBar",    "outColor",    "bar styling"],
+        ["stripPlot",   "show",        "strip plot"],
     ];
 
     /**
@@ -782,6 +812,8 @@ export class Visual implements IVisual {
         const found = new Set<string>();
         if ((this.lastDataView?.metadata?.columns ?? []).some(c => c.roles?.["panel"])) found.add("small multiples");
         if (this.shortcutTried) found.add("range shortcuts");
+        // 1.7: el campo Annotation puesto (y las notas sin apagar) es pedir la función.
+        if ((this.lastDataView?.metadata?.columns ?? []).some(c => c.roles?.["annotation"]) && obj.annotations?.show !== false) found.add("annotations");
         for (const [card, prop, label] of Visual.PRO_PROPS) {
             if (!obj[card]) continue;
             const v = obj[card][prop];
@@ -1351,6 +1383,7 @@ export class Visual implements IVisual {
         settings.smTitleSize = ptToPx(settings.smTitleSize);
         settings.legendFontSize = settings.legendFontSize ? ptToPx(settings.legendFontSize) : 0;
         settings.zLabelSize = settings.zLabelSize > 0 ? ptToPx(settings.zLabelSize) : 0;
+        settings.annSize = ptToPx(settings.annSize);
         // Tamaño mínimo de texto (Accesibilidad, 1.6): las fuentes que elige el usuario no bajan de él; las fijas pasan por fz().
         const mt = this.a11y.minText;
         settings.axisFontSize = Math.max(mt, settings.axisFontSize);
@@ -1358,6 +1391,7 @@ export class Visual implements IVisual {
         settings.smTitleSize = Math.max(mt, settings.smTitleSize);
         if (settings.legendFontSize) settings.legendFontSize = Math.max(mt, settings.legendFontSize);
         if (settings.zLabelSize > 0) settings.zLabelSize = Math.max(mt, settings.zLabelSize);
+        settings.annSize = Math.max(mt, settings.annSize);
         const host = this.container.node() as HTMLElement;
         host.style.setProperty("--hp-focus", this.pal().isHighContrast ? (this.pal().foregroundSelected?.value ?? "#FFFF00") : this.a11y.focusColor);
         host.style.setProperty("--hp-focus-w", this.a11y.focusWidth + "px");
@@ -1391,6 +1425,15 @@ export class Visual implements IVisual {
         const rawWithIds: RowT[] = [];
         const mainValueCol = dataView.categorical.values.find(v => v.source.roles?.["measure"]) ?? dataView.categorical.values[0];
         const tooltipCols = dataView.categorical.values.filter(v => v.source.roles?.["tooltips"]);
+        // 1.7, anotaciones (Pro): el texto del campo Annotation, fila a fila. Sin texto, sin nota.
+        const noteCol = this.allow("annotations") && settings.annShow
+            ? dataView.categorical.values.find(v => v.source.roles?.["annotation"]) : undefined;
+        const noteOf = new Map<number, string>();
+        if (noteCol) noteCol.values.forEach((x, i) => {
+            const t = x === null || x === undefined ? "" : (typeof x === "string" ? x : this.fmtNumber(+x, noteCol.source?.format, Math.abs(+x)) || String(x));
+            const limpio = t.replace(/\s+/g, " ").trim();
+            if (limpio) noteOf.set(i, limpio.length > 240 ? limpio.slice(0, 239) + "…" : limpio);
+        });
         const rawValues = mainValueCol.values;
         const highlightValues = mainValueCol.highlights;
         const hasHighlights = highlightValues != null;
@@ -1564,7 +1607,10 @@ export class Visual implements IVisual {
         // With small multiples the legend lives in a shared band, not in every panel.
         const ownLegend = settings.showLegend && !shared;
         const marginT = (shared ? 6 : 16) + (ownLegend && !settings.legendBottom ? legendRowH + 16 : 0);
-        const marginB0 = (settings.showXLabel ? 46 : 32) + (ownLegend && settings.legendBottom ? legendRowH + 16 : 0);
+        // 1.7, tira de puntos (Pro): una franja entre las barras y el eje, un punto por fila.
+        const stripOn = this.allow("strip plot") && settings.stripShow;
+        const stripH = stripOn ? Math.round(Math.min(40, Math.max(18, (height - marginT) * 0.1))) : 0;
+        const marginB0 = stripH + (settings.showXLabel ? 46 : 32) + (ownLegend && settings.legendBottom ? legendRowH + 16 : 0);
         // Small multiples get one bar under the whole grid, drawn after the panels.
         const rangeOn = !shared && !compact && rangeAllowed;
         // The shortcuts show to whoever can use them, and to an author without a licence as
@@ -1691,6 +1737,13 @@ export class Visual implements IVisual {
             if (estiloOk && this.uniformBarColor) return this.uniformBarColor;
             if (estiloOk) return ruleColorOf(binRows[binIndex] || []) ?? barColor;
             return barColor;
+        };
+
+        // 1.7: la nota de una barra en su tooltip (la primera, y cuántas más tiene).
+        const binNotes = (bi: number): powerbi.extensibility.VisualTooltipDataItem[] => {
+            const con = (binRows[bi] || []).filter(d => noteOf.has(d.origIndex));
+            return con.length ? [{ displayName: this.t("UI_TipNote", "Note"),
+                value: noteOf.get(con[0].origIndex)! + (con.length > 1 ? ` (+${fmtNum(con.length - 1)})` : "") }] : [];
         };
 
         const gap = estiloOk ? Math.max(0, settings.barGap) : 1;
@@ -1904,6 +1957,7 @@ export class Visual implements IVisual {
                             ...(zones.length && bin.x0 != null && bin.x1 != null
                                 ? [{ displayName: this.t("UI_TipZone", "Zone"), value: zoneOf((bin.x0 + bin.x1) / 2)?.label ?? "" }] : []),
                             ...extraItems,
+                            ...binNotes(binIndex),
                         ],
                         identities: ids,
                         coordinates: [event.clientX, event.clientY],
@@ -1959,7 +2013,11 @@ export class Visual implements IVisual {
         }
 
         // X axis
-        g.append("g").attr("class", "hp-axis").attr("transform", `translate(0,${plotH})`)
+        if (stripOn) this.drawStrip(g, usedRows, plotH, stripH, xScale, clampToAxis, binRows, (bi: number) => binFill(bi, bins[bi]), {
+            barOpacity, rActive, rActLo, rActHi, anySel, hasHighlights,
+            isSel: (d: RowT) => !!selVals && !!categories && selVals.has(String(categories.values[d.origIndex])),
+            hc: isHighContrast, hcFg });
+        g.append("g").attr("class", "hp-axis").attr("transform", `translate(0,${plotH + stripH})`)
             .call(d3.axisBottom(xScale).tickFormat(d => formatValue(+d, formatStr)).ticks(Math.min(effectiveBins, 8, Math.max(2, Math.floor(plotW / (settings.axisFontSize * 4.5))))))
             .call(sel => {
                 sel.select(".domain").attr("stroke", effectiveAxisColor);
@@ -2199,6 +2257,18 @@ export class Visual implements IVisual {
             });
         }
 
+        // 1.7, anotaciones (Pro): una nota por barra con nota, unida al punto exacto del valor de su fila.
+        if (noteOf.size) {
+            const items: NoteItem[] = [];
+            binRows.forEach((rows, bi) => {
+                const con = rows.filter(d => noteOf.has(d.origIndex));
+                const bin = bins[bi];
+                if (!con.length || bin.x0 == null) return;
+                items.push({ x: xScale(clampToAxis(con[0].value)), y: yScale(bin.length), text: noteOf.get(con[0].origIndex)!, more: con.length - 1 });
+            });
+            this.drawNotes(g, barsG, items, plotW, plotH, settings, effectiveAxisColor, isHighContrast, hcFg);
+        }
+
         // Legend — horizontal, Bullet-style (icon + label, no background)
         if (settings.showLegend && showLegendHere) {
             type LegendItem = { label: string; color: string; dash: string; w: number; kind: "hline" | "vline" };
@@ -2239,7 +2309,7 @@ export class Visual implements IVisual {
                         ? (fullH - bottomBandG - legendBand / 2) - (oy + titleH + marginT)   // shared band at the bottom
                         : -(oy + titleH + marginT) + legendBand / 2)                        // shared band at the top
                     : settings.legendBottom
-                        ? plotH + settings.axisFontSize + 22   // clear tick labels + gap
+                        ? plotH + stripH + settings.axisFontSize + 22   // clear tick labels + gap
                         : -(legendRowH + 8);                   // above plot with breathing room
 
                 const textFill = isHighContrast
@@ -2377,6 +2447,7 @@ export class Visual implements IVisual {
         this.svg.selectAll(".zone-labels text").style("font-family", settings.zLabelFont ? fontStack(settings.zLabelFont) : fAxis);
         this.svg.selectAll(".hp-sm-title").style("font-family", settings.smTitleFont ? fontStack(settings.smTitleFont) : fAxis);
         this.svg.selectAll(".hp-stats text").style("font-family", "monospace");
+        this.svg.selectAll(".hp-note text").style("font-family", settings.annFont ? fontStack(settings.annFont) : fAxis);
         if (this.rangeFocus) {
             (this.svg.select(`.hp-handle-${this.rangeFocus}`).node() as HTMLElement | null)?.focus();
         }
@@ -2653,6 +2724,127 @@ export class Visual implements IVisual {
             .attr("font-size", this.fz(16)).attr("font-weight", "600").attr("fill", landFg).attr("font-family", FONT_STACK).text("Histogram Pro");
         this.svg.append("text").attr("x", cx).attr("y", cy - 30).attr("text-anchor", "middle")
             .attr("font-size", this.fz(12)).attr("fill", landFg).attr("fill-opacity", 0.75).attr("font-family", FONT_STACK).text(this.t("UI_Landing", "Add a numeric field to get started"));
+    }
+
+    // ── Tira de puntos (1.7, Pro, OKviz FT.HIST03) ────────────────────────────
+
+    /**
+     * Un punto por fila en una franja entre las barras y el eje, con un desplazamiento vertical fijo por fila (no cambia
+     * de un repintado a otro). Enseña lo que el histograma agrupa: huecos, valores repetidos, filas sueltas en la cola.
+     * Sigue a la selección, al rango y al resaltado igual que las barras. Con más de STRIP_MAX filas se dibuja una de
+     * cada k, en orden de valor, para que la densidad se lea igual sin miles de nodos.
+     */
+    private drawStrip(g: d3.Selection<SVGGElement, unknown, null, undefined>, rows: StripRow[], plotH: number, stripH: number,
+                      xScale: d3.ScaleLinear<number, number>, clamp: (v: number) => number, binRows: StripRow[][],
+                      fillOf: (bi: number) => string, o: StripCtx): void {
+        if (!rows.length) return;
+        const s = this.currentSettings;
+        const binOf = new Map<number, number>();
+        binRows.forEach((rs, bi) => rs.forEach(d => binOf.set(d.origIndex, bi)));
+        let lista = rows;
+        if (rows.length > STRIP_MAX) {
+            const orden = rows.slice().sort((a, b) => a.value - b.value), k = rows.length / STRIP_MAX;
+            lista = [];
+            for (let i = 0; i < STRIP_MAX; i++) lista.push(orden[Math.floor(i * k)]);
+        }
+        const r = Math.min(s.stripDot, Math.max(1, (stripH - 6) / 4));
+        const auto = Math.min(0.85, Math.max(0.2, 0.95 - Math.log10(Math.max(10, lista.length)) * 0.18));
+        const base = s.stripOpacity > 0 ? s.stripOpacity / 100 : auto;
+        const sg = g.append("g").attr("class", "hp-strip").attr("pointer-events", "none").attr("aria-hidden", "true");
+        sg.append("line").attr("x1", 0).attr("x2", xScale.range()[1]).attr("y1", plotH + stripH - 1).attr("y2", plotH + stripH - 1)
+            .attr("stroke", o.hc ? o.hcFg : "#C8C6C4").attr("stroke-opacity", 0.5).attr("stroke-width", 0.5);
+        const top = plotH + 3 + r, alto = Math.max(0, stripH - 6 - 2 * r);
+        for (const d of lista) {
+            // Desplazamiento fijo por fila (hash del índice): el mismo punto en el mismo sitio en cada repintado.
+            const h = Math.abs(Math.sin((d.origIndex + 1) * 12.9898) * 43758.5453) % 1;
+            const v = clamp(d.value);
+            const vivo = o.rActive ? (v >= o.rActLo && v <= o.rActHi) : o.anySel ? o.isSel(d) : o.hasHighlights ? d.hl : true;
+            const bi = binOf.get(d.origIndex);
+            const fill = o.hc ? o.hcFg : (s.stripColor || (bi !== undefined ? fillOf(bi) : s.barColor));
+            sg.append("circle").attr("cx", xScale(v)).attr("cy", top + h * alto).attr("r", r)
+                .attr("fill", fill).attr("fill-opacity", vivo ? base : base * 0.25);
+        }
+    }
+
+    // ── Anotaciones (1.7, Pro, OKviz CART11) ──────────────────────────────────
+
+    /**
+     * El texto del campo Annotation, escrito en el hueco libre sobre su barra y unido con una línea al punto exacto del
+     * valor de la fila. Se colocan de izquierda a derecha hasta el máximo de la tarjeta; la que no encuentra hueco deja
+     * solo su punto, y su texto sigue en el tooltip de la barra.
+     */
+    private drawNotes(g: d3.Selection<SVGGElement, unknown, null, undefined>, barsG: d3.Selection<SVGGElement, unknown, null, undefined>,
+                      items: NoteItem[], W: number, H: number, s: Settings, axisColor: string, hc: boolean, hcFg: string): void {
+        if (!items.length) return;
+        const fs = s.annSize, lh = Math.round(fs * 1.25), padX = 6, padY = 4;
+        const hcBg = this.pal().background?.value ?? "#000000";
+        const ink = hc ? hcFg : (s.annColor || axisColor);
+        const line = hc ? hcFg : (s.annLine || axisColor);
+        const bg = hc ? hcBg : (s.annBg || s.labelBgColor || "#FFFFFF");
+        const font = s.annFont ? fontStack(s.annFont) : FONT_STACK;
+        const ng = g.append("g").attr("class", "hp-notes").attr("pointer-events", "none").attr("aria-hidden", "true");
+        const regla = ng.append("text").style("font-size", fs + "px").style("font-family", font).style("visibility", "hidden");
+        const mide = (t: string): number => {
+            const n = regla.text(t).node() as SVGTextElement;
+            return (typeof n.getComputedTextLength === "function" && n.getComputedTextLength()) || t.length * fs * 0.55;
+        };
+        const ancho = Math.min(W * 0.45, Math.max(W * 0.22, fs * 11));
+        const partir = (t: string): string[] => {
+            const out: string[] = [];
+            let act = "";
+            for (const w of t.split(" ")) {
+                const p = act ? act + " " + w : w;
+                if (!act || mide(p) <= ancho) act = p; else { out.push(act); act = w; }
+            }
+            if (act) out.push(act);
+            const r = out.slice(0, 3);
+            if (out.length > 3) r[2] += "…";
+            return r.map(l => { let x = l; while (x.length > 2 && mide(x) > ancho) x = x.replace(/…$/, "").slice(0, -1) + "…"; return x; });
+        };
+        type Caja = { x: number; y: number; w: number; h: number };
+        const pisa = (a: Caja, b: Caja, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+        const hilo = (x: number, y: number, f: [number, number]): Caja => ({ x: Math.min(x, f[0]) - 1, y: Math.min(y, f[1]), w: Math.abs(x - f[0]) + 2, h: Math.abs(y - f[1]) });
+        const barras: Caja[] = barsG.selectAll<SVGRectElement, unknown>(".hp-bar").nodes().map(n => ({
+            x: +n.getAttribute("x")!, y: +n.getAttribute("y")!, w: +n.getAttribute("width")!, h: +n.getAttribute("height")! }));
+        // Lo que ya está escrito: etiquetas de μ, M, cuartiles, zonas, referencia, etiquetas de valor y panel de estadísticas.
+        const puestas: Caja[] = [];
+        g.selectAll<SVGGraphicsElement, unknown>("text, .hp-stats rect").each(function () {
+            if ((this as Element).closest?.(".hp-notes, .hp-axis, .hp-legend")) return;
+            try { const b = this.getBBox(); if (b.width && b.height) puestas.push({ x: b.x, y: b.y, w: b.width, h: b.height }); } catch { /* sin medida */ }
+        });
+        let escritas = 0;
+        for (const it of items.slice().sort((a, b) => a.x - b.x)) {
+            const ay = Math.max(4, it.y - 5);
+            let mejor: Caja | null = null, fin: [number, number] = [0, 0], coste = Infinity, lineas: string[] = [];
+            if (escritas < s.annMax) {
+                lineas = partir(it.text + (it.more > 0 ? ` (+${this.fmtInt(it.more)})` : ""));
+                const w = Math.max(...lineas.map(mide)) + 2 * padX, h = lineas.length * lh + 2 * padY;
+                for (const dx of [-w / 2, -14, -w * 0.25, -w * 0.75, 14 - w, 10, 34, -w - 10]) {
+                    const x = Math.max(0, Math.min(W - w, it.x + dx));
+                    for (let y = ay - 8 - h; y >= -2; y -= 4) {
+                        const c: Caja = { x, y, w, h };
+                        if (barras.some(o => pisa(c, o)) || puestas.some(o => pisa(c, o, 3))) continue;
+                        const f: [number, number] = [Math.max(x + 4, Math.min(x + w - 4, it.x)), y + h];
+                        if (puestas.some(o => pisa(hilo(it.x, ay, f), o))) continue;
+                        const k = Math.abs(ay - y - h) + Math.abs(x + w / 2 - it.x) * 0.5;
+                        if (k < coste) { coste = k; mejor = c; fin = f; }
+                    }
+                }
+            }
+            const nota = ng.append("g").attr("class", "hp-note");
+            if (mejor) {
+                const c = mejor;
+                nota.append("line").attr("x1", it.x).attr("y1", ay).attr("x2", fin[0]).attr("y2", fin[1]).attr("stroke", line).attr("stroke-width", 1);
+                nota.append("rect").attr("x", c.x).attr("y", c.y).attr("width", c.w).attr("height", c.h).attr("rx", 3)
+                    .attr("fill", bg).attr("stroke", line).attr("stroke-width", hc ? 2 : 0.75);
+                lineas.forEach((l, i) => nota.append("text").attr("x", c.x + padX).attr("y", c.y + padY + lh * i + fs * 0.95)
+                    .style("font-size", fs + "px").style("fill", ink).text(l));
+                puestas.push(c, hilo(it.x, ay, fin));
+                escritas++;
+            }
+            nota.append("circle").attr("cx", it.x).attr("cy", ay).attr("r", mejor ? 2.5 : 3.5).attr("fill", line).attr("stroke", bg).attr("stroke-width", 1);
+        }
+        regla.remove();
     }
 
     // ── Plantillas de formato (copiar y pegar, OKviz F13) ─────────────────────
@@ -3099,6 +3291,21 @@ export class Visual implements IVisual {
                     fnt("vl_font",    lbl("Font"),         "valueLabels", "fontFamily",  s.vlFont),
                     col("vl_color",   lbl("Color"),        "valueLabels", "color",       s.vlColor),
                     tog("vl_percent", lbl("Show percent"), "valueLabels", "showPercent", s.vlShowPercent),
+                ]),
+                card("annotations_card", lbl("Annotations"), [
+                    tog("ann_show",  lbl("Show annotations"),                 "annotations", "show",       s.annShow),
+                    num("ann_max",   lbl("Notes written on the chart (max)"), "annotations", "maxNotes",   s.annMax),
+                    fnt("ann_font",  lbl("Font"),                             "annotations", "fontFamily", s.annFont),
+                    num("ann_size",  lbl("Font size"),                        "annotations", "fontSize",   s.annSize),
+                    col("ann_color", lbl("Text color"),                       "annotations", "color",      s.annColor || s.axisColor),
+                    col("ann_bg",    lbl("Note background"),                  "annotations", "background", s.annBg || s.labelBgColor),
+                    col("ann_line",  lbl("Note line color"),                  "annotations", "lineColor",  s.annLine || s.axisColor),
+                ]),
+                card("stripPlot_card", lbl("Strip plot"), [
+                    tog("strip_show", lbl("Show strip plot"),           "stripPlot", "show",    s.stripShow),
+                    num("strip_dot",  lbl("Dot size"),                  "stripPlot", "dotSize", s.stripDot),
+                    col("strip_col",  lbl("Dot color"),                 "stripPlot", "color",   s.stripColor || s.barColor),
+                    num("strip_op",   lbl("Opacity % (0 = automatic)"), "stripPlot", "opacity", s.stripOpacity),
                 ]),
                 card("ibcs_card", "IBCS", [
                     tog("ibcs_mode", "IBCS mode", "ibcs", "mode", s.ibcsMode),
