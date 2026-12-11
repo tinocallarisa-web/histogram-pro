@@ -41,6 +41,9 @@ const LIENZO_W = 760, LIENZO_H = 440;
 // Filtrar un subconjunto en su lugar seria una respuesta silenciosamente falsa,
 // asi que a partir de aqui el visual declina y dice que palanca lo arregla.
 const MAX_FILTER_VALUES = 10000;
+// 1.7: select() lleva una identidad pesada por fila y Desktop se bloquea con miles (barrido de cartera 25-11, como Donut).
+// El filtro exacto lleva escalares y sigue en 10.000; los caminos que pasan por select() se quedan en 1.000, con aviso.
+const MAX_SELECT_IDS = 1000;
 const PLAN_ID = "histogram-pro-tcviz";
 
 /**
@@ -1161,6 +1164,7 @@ export class Visual implements IVisual {
             this.repaint();
             return;
         }
+        if (canDrillDown && ids.length > MAX_SELECT_IDS) { this.declineOversized(ids.length, MAX_SELECT_IDS); return; }
         if (canDrillDown && ids.length) {
             if (this.filterApplied) this.setOwnFilter(null);
             this.selectionManager.select(ids, multi);
@@ -1185,6 +1189,9 @@ export class Visual implements IVisual {
         const filter = this.buildBinFilter(indices, panelValue, keep, removing);
         if (!filter && removing) { this.clearSelection(); return; }
         if (filter) {
+            // 1.7: un solo mecanismo a la vez. Si antes se seleccionó por identidades (exploración o respaldo), se limpia:
+            // filtro y select() juntos dejaban la selección rota (Donut, 25-11).
+            if (this.selectionManager.hasSelection()) this.selectionManager.clear();
             this.setOwnFilter(filter);
             const ent = (Array.isArray(filter) ? filter[0] : filter) as any;
             this.curFilterVals = Array.isArray(ent?.values) ? ent.values.slice() : [];
@@ -1193,7 +1200,9 @@ export class Visual implements IVisual {
             return;
         }
         // Respaldo: el modelo no da un objetivo tabla.columna. Los selection IDs
-        // siguen funcionando.
+        // siguen funcionando, hasta MAX_SELECT_IDS; nunca junto a un filtro propio.
+        if (ids.length > MAX_SELECT_IDS) { this.declineOversized(ids.length, MAX_SELECT_IDS); return; }
+        if (this.filterApplied) this.setOwnFilter(null);
         this.selectionManager.select(ids, multi);
         if (!multi) this.selKeys.clear();
         if (key) this.selKeys.add(key);
@@ -1226,11 +1235,18 @@ export class Visual implements IVisual {
         return seen.size;
     }
 
+    /** 1.7: el clic no se envía (demasiadas identidades para select()); se dice por qué. */
+    private declineOversized(n: number, cap: number): void {
+        this.oversizedSelection = n;
+        this.renderOversizedNotice(false, cap);
+        this.repaint();
+    }
+
     /** Dice por que el clic no ha hecho nada, y que palanca lo arregla. */
-    private renderOversizedNotice(isRange = false): void {
+    private renderOversizedNotice(isRange = false, capN: number = MAX_FILTER_VALUES): void {
         this.container.selectAll(".oversized-notice").remove();
         const n = this.fmtInt(this.oversizedSelection);
-        const cap = this.fmtInt(MAX_FILTER_VALUES);
+        const cap = this.fmtInt(capN);
 
         const note = this.container.append("div")
             .classed("oversized-notice", true)
@@ -1963,13 +1979,13 @@ export class Visual implements IVisual {
                         case "Escape": this.clearSelection(); break;
                         case "ContextMenu": {
                             const r = (event.currentTarget as SVGRectElement).getBoundingClientRect();
-                            this.selectionManager.showContextMenu(ids[0] ?? null, { x: r.left + r.width / 2, y: r.top });
+                            this.selectionManager.showContextMenu(ids.length === 1 ? ids[0] : null, { x: r.left + r.width / 2, y: r.top });
                             break;
                         }
                         case "F10":
                             if (event.shiftKey) {
                                 const r = (event.currentTarget as SVGRectElement).getBoundingClientRect();
-                                this.selectionManager.showContextMenu(ids[0] ?? null, { x: r.left + r.width / 2, y: r.top });
+                                this.selectionManager.showContextMenu(ids.length === 1 ? ids[0] : null, { x: r.left + r.width / 2, y: r.top });
                             } else handled = false;
                             break;
                         default: handled = false;
@@ -1987,7 +2003,8 @@ export class Visual implements IVisual {
                     event.preventDefault();
                     event.stopPropagation();
                     if (!this.canInteract) return;
-                    const selId = ids.length > 0 ? ids[0] : null;
+                    // 1.7: una barra con varias filas no es «esa fila»: el menú se abre sin identidad, como en Treemap.
+                    const selId = ids.length === 1 ? ids[0] : null;
                     this.selectionManager.showContextMenu(selId, { x: event.clientX, y: event.clientY });
                 })
                 .on("mouseover", (event: MouseEvent) => {

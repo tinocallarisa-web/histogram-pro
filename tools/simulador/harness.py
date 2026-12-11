@@ -19,11 +19,12 @@ window.__ev = [];
 window.powerbi = { visuals: { plugins: {} }, extensibility: {} };
 (function(){
  function mkId(k){ return { __k:k, getKey(){return k;}, getSelector(){return {k};}, equals(o){return !!o && o.__k===k;}, includes(o){ return !!o && o.__k===k; } }; }
- window.__persist = [];
+ window.__persist = []; window.__calls = [];
  window.__host = {
   eventService: { renderingStarted(){ __ev.push('S'); }, renderingFinished(){ __ev.push('F'); }, renderingFailed(o,m){ __ev.push('X'); console.error('FAILED', m); } },
-  createSelectionManager(){ return { select(){ return Promise.resolve([]); }, clear(){ return Promise.resolve(); }, getSelectionIds(){ return []; },
-     hasSelection(){ return false; }, registerOnSelectCallback(){}, showContextMenu(){ return Promise.resolve(); } }; },
+  createSelectionManager(){ return { select(ids){ __calls.push(['select', (ids||[]).length]); return Promise.resolve([]); }, clear(){ __calls.push(['clear']); return Promise.resolve(); }, getSelectionIds(){ return []; },
+     hasSelection(){ return !!window.__hasSel; }, registerOnSelectCallback(){}, showContextMenu(id){ __calls.push(['menu', id ? id.getKey() : null]); return Promise.resolve(); } }; },
+  applyJsonFilter(f, o, p, a){ __calls.push(['filter', a]); },
   createSelectionIdBuilder(){ const k=[]; return { withCategory(c,i){ k.push(c.source.queryName+'='+c.values[i]); return this; },
      withMeasure(m){ k.push(m); return this; }, withSeries(){ return this; }, createSelectionId(){ return mkId(k.join('|')); } }; },
   createLocalizationManager(){ return { getDisplayName(k){ return k; } }; },
@@ -267,6 +268,27 @@ async def main():
             return { nvl: vl.length, vl: choca(vl), ref: choca(ref), filas: new Set(ref.map(r => Math.round(r.top))).size }; }""")
         check("tamaño de informe: etiquetas de valor sin pisarse", r["nvl"] > 3 and not r["vl"], str(r))
         check("tamaño de informe: μ, Q1 y Q3 sin pisarse y en menos de tres filas", not r["ref"] and r["filas"] < 3, str(r))
+        await pg.close()
+        print("Selección: tope de select(), un mecanismo a la vez, menú contextual")
+        clic = """(ev) => { const bars = Array.from(document.querySelectorAll('.hp-bar')); const big = bars.reduce((m, b) => +b.getAttribute('height') > +m.getAttribute('height') ? b : m);
+            __calls.length = 0; big.dispatchEvent(new MouseEvent(ev, { bubbles: true, clientX: 10, clientY: 10 })); return { calls: __calls.slice(), aviso: !!document.querySelector('.oversized-notice') }; }"""
+        sin_destino = dv({"histogram": {"bins": 3}}, n=5000); sin_destino["categorical"]["categories"][0]["source"]["queryName"] = "Delivery"
+        pg = await page(b, "sim_pro", sin_destino, 900, 520)
+        r = await pg.evaluate(clic, "click")
+        check("respaldo con más de 1.000 filas: no llama a select() y avisa", not any(c[0] == "select" for c in r["calls"]) and r["aviso"], str(r))
+        r = await pg.evaluate(clic, "contextmenu")
+        check("menú contextual de una barra con muchas filas: sin identidad", ["menu", None] in r["calls"], str(r))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"histogram": {"bins": 30}}), 900, 520)
+        await pg.evaluate("() => { window.__hasSel = true; }")
+        r = await pg.evaluate(clic, "click")
+        orden = [c[0] for c in r["calls"]]
+        check("filtro exacto: limpia antes la selección por identidades (nunca los dos a la vez)", "clear" in orden and "filter" in orden and orden.index("clear") < orden.index("filter") and "select" not in orden, str(orden))
+        await pg.close()
+        sin_destino = dv({"histogram": {"bins": 30}}); sin_destino["categorical"]["categories"][0]["source"]["queryName"] = "Delivery"
+        pg = await page(b, "sim_pro", sin_destino, 900, 520)
+        r = await pg.evaluate(clic, "click")
+        check("respaldo por debajo de 1.000: select() con todas las filas de la barra", any(c[0] == "select" and c[1] > 1 for c in r["calls"]) and not r["aviso"], str(r))
         await pg.close()
         pg = await page(b, "sim_pro", dv({"style": {"template": "ledger"}, "smallMultiples": {"columns": 2}}, panel=True), 900, 520, name="28_fondo_tarjetas_estilo")
         f = await pg.evaluate("() => [Array.from(document.querySelectorAll('.hp-sm-panel')).map(r => r.getAttribute('fill')), !!document.querySelector('svg > rect[width=\"900\"]')]")
