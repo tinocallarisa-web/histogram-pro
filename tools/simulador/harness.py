@@ -257,6 +257,16 @@ async def main():
         r = await pg.evaluate("() => Array.from(document.querySelectorAll('path[fill=\"none\"], line')).map(e => e.getAttribute('stroke-width')).filter(Boolean)")
         check("grosor de curvas y líneas desde el panel (4, 3.5, 3, 2)", all(w in r for w in ["4", "3.5", "3", "2"]), str(sorted(set(r))))
         await pg.close()
+        informe = {"statistics": {"showMedian": False, "showP25": True, "showP75": True, "showIQR": True, "showNormal": True, "showCumulative": True},
+                   "valueLabels": {"show": True, "showPercent": True}, "stripPlot": {"show": True}, "histogram": {"bins": 30}}
+        pg = await page(b, "sim_pro", dv(informe, n=5000), 570, 360, name="31_tamano_informe")
+        r = await pg.evaluate("""() => { const bx = s => Array.from(document.querySelectorAll(s)).map(e => e.getBoundingClientRect());
+            const vl = bx('.hp-vl'), ref = bx('.hp-ref');
+            const choca = a => a.some((p, i) => a.some((q, j) => j > i && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1));
+            return { nvl: vl.length, vl: choca(vl), ref: choca(ref), filas: new Set(ref.map(r => Math.round(r.top))).size }; }""")
+        check("tamaño de informe: etiquetas de valor sin pisarse", r["nvl"] > 3 and not r["vl"], str(r))
+        check("tamaño de informe: μ, Q1 y Q3 sin pisarse y en menos de tres filas", not r["ref"] and r["filas"] < 3, str(r))
+        await pg.close()
         pg = await page(b, "sim_pro", dv({"style": {"template": "ledger"}, "smallMultiples": {"columns": 2}}, panel=True), 900, 520, name="28_fondo_tarjetas_estilo")
         f = await pg.evaluate("() => [Array.from(document.querySelectorAll('.hp-sm-panel')).map(r => r.getAttribute('fill')), !!document.querySelector('svg > rect[width=\"900\"]')]")
         check("small multiples sin elegir fondo: el del estilo en cada tarjeta, el visual sin fondo", f[0] and all(x == "#FBF8EF" for x in f[0]) and not f[1], str(f))

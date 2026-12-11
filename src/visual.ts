@@ -1684,7 +1684,26 @@ export class Visual implements IVisual {
         const zoneLabelsOn = this.allow("value zones") && settings.zShow && settings.zLabels && settings.zCut1 !== settings.zCut2;
         const zoneFs = settings.zLabelSize > 0 ? Math.max(6, settings.zLabelSize) : Math.max(this.fz(8), settings.axisFontSize - 1);
         const zoneBand = zoneLabelsOn ? zoneFs + 8 : 0;
-        const refRows = [settings.showMean, settings.showMedian, settings.showP25, settings.showP75].filter(Boolean).length;
+        // 1.7: las etiquetas de referencia comparten fila cuando no se tocan. Antes cada línea tenía su fila: con μ, Q1 y Q3
+        // a tamaño de informe, tres filas se comían un tercio del alto del gráfico.
+        const refRowOf = new Map<string, number>();
+        {
+            const specs: Array<[string, boolean, number, string]> = [
+                ["mean", settings.showMean, mean, `μ ${formatValue(mean, formatStr)}`],
+                ["median", settings.showMedian, median, `M ${formatValue(median, formatStr)}`],
+                ["p25", settings.showP25, p25, `Q1 ${formatValue(p25, formatStr)}`],
+                ["p75", settings.showP75, p75, `Q3 ${formatValue(p75, formatStr)}`],
+            ];
+            const rows: Array<Array<[number, number]>> = [];
+            for (const [key, on, v, text] of specs) {
+                if (!on || v < xDomain[0] || v > xDomain[1]) continue;
+                const a = xScale(v) + 4, b = a + text.length * refFs * 0.6 + 6;
+                let r = rows.findIndex(row => row.every(([x0, x1]) => b + 4 < x0 || a > x1 + 4));
+                if (r < 0) { r = rows.length; rows.push([]); }
+                rows[r].push([a, b]); refRowOf.set(key, r);
+            }
+        }
+        const refRows = refRowOf.size ? Math.max(...refRowOf.values()) + 1 : 0;
         const vlBand = this.allow("value labels") && settings.showValueLabels ? settings.vlFontSize + 4 : 0;
         const headroom = Math.min(plotH * 0.4, zoneBand + (refRows ? 4 + refRows * (refFs + 4) : 0) + vlBand);
         const yScale = d3.scaleLinear().domain([0, shared ? shared.yMax : maxCount]).range([plotH, headroom]).nice();
@@ -2020,9 +2039,24 @@ export class Visual implements IVisual {
                 barsG.append("text").attr("class", "hp-vl")
                     .attr("x", bx + bw / 2).attr("y", by - 3)
                     .attr("text-anchor", "middle").attr("font-size", settings.vlFontSize)
+                    .style("font-family", settings.vlFont ? fontStack(settings.vlFont) : (look.font || FONT_STACK))
                     .attr("fill", isHighContrast ? hcFg : settings.vlColor).text(labelVal);
             }
         });
+
+        // 1.7: etiquetas de valor que se pisan (barras estrechas a tamaño de informe): se queda la de la barra más alta.
+        {
+            const vl = barsG.selectAll<SVGTextElement, unknown>(".hp-vl").nodes().map(n => {
+                const w = n.getComputedTextLength?.() || (n.textContent || "").length * settings.vlFontSize * 0.6;
+                const x = +(n.getAttribute("x") || 0), y = +(n.getAttribute("y") || 0);
+                return { n, a: x - w / 2, b: x + w / 2, y };
+            }).sort((p, q) => p.y - q.y);
+            const kept: typeof vl = [];
+            for (const l of vl) {
+                if (kept.some(k => l.a < k.b + 3 && l.b > k.a - 3 && Math.abs(l.y - k.y) < settings.vlFontSize * 1.25)) l.n.remove();
+                else kept.push(l);
+            }
+        }
 
         // One Tab stop for the whole chart (roving tabindex); the arrows walk the bins.
         {
@@ -2149,8 +2183,7 @@ export class Visual implements IVisual {
         }
 
         // Reference labels stack in the rows that are in use, in the band reserved above.
-        let refRow = 0;
-        const nextRefY = () => refTop + refFs + 2 + (refRow++) * (refFs + 4);
+        const refY = (key: string) => refTop + refFs + 2 + (refRowOf.get(key) ?? 0) * (refFs + 4);
 
         if (settings.showMean && mean >= xDomain[0] && mean <= xDomain[1]) {
             const mx = xScale(mean);
@@ -2158,7 +2191,7 @@ export class Visual implements IVisual {
             g.append("line").attr("x1", mx).attr("y1", 0).attr("x2", mx).attr("y2", plotH)
                 .attr("stroke", effectiveMeanColor).attr("stroke-width", ibcs ? settings.meanWidth + 0.5 : settings.meanWidth)
                 .attr("stroke-dasharray", meanDash || null!);
-            withHalo(g.append("text").attr("x", mx + 4).attr("y", nextRefY())
+            withHalo(g.append("text").attr("x", mx + 4).attr("y", refY("mean"))
                 .attr("fill", effectiveMeanColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize)
                 .attr("font-weight", ibcs ? "600" : "normal")
                 .text(`μ ${formatValue(mean, formatStr)}`), effectiveMeanColor);
@@ -2171,7 +2204,7 @@ export class Visual implements IVisual {
             g.append("line").attr("x1", mdx).attr("y1", 0).attr("x2", mdx).attr("y2", plotH)
                 .attr("stroke", effectiveMedianColor).attr("stroke-width", settings.medianWidth)
                 .attr("stroke-dasharray", medianDash);
-            withHalo(g.append("text").attr("x", mdx + 4).attr("y", nextRefY())
+            withHalo(g.append("text").attr("x", mdx + 4).attr("y", refY("median"))
                 .attr("fill", effectiveMedianColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`M ${formatValue(median, formatStr)}`), effectiveMedianColor);
         }
 
@@ -2180,7 +2213,7 @@ export class Visual implements IVisual {
             const px25 = xScale(p25);
             g.append("line").attr("x1", px25).attr("y1", 0).attr("x2", px25).attr("y2", plotH)
                 .attr("stroke", effectiveP25Color).attr("stroke-width", settings.quartileWidth).attr("stroke-dasharray", "3,4");
-            withHalo(g.append("text").attr("x", px25 + 4).attr("y", nextRefY())
+            withHalo(g.append("text").attr("x", px25 + 4).attr("y", refY("p25"))
                 .attr("fill", effectiveP25Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q1 ${formatValue(p25, formatStr)}`), effectiveP25Color);
         }
 
@@ -2188,7 +2221,7 @@ export class Visual implements IVisual {
             const px75 = xScale(p75);
             g.append("line").attr("x1", px75).attr("y1", 0).attr("x2", px75).attr("y2", plotH)
                 .attr("stroke", effectiveP75Color).attr("stroke-width", settings.quartileWidth).attr("stroke-dasharray", "3,4");
-            withHalo(g.append("text").attr("x", px75 + 4).attr("y", nextRefY())
+            withHalo(g.append("text").attr("x", px75 + 4).attr("y", refY("p75"))
                 .attr("fill", effectiveP75Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q3 ${formatValue(p75, formatStr)}`), effectiveP75Color);
         }
 
