@@ -5,6 +5,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.7.0.0] — 2026-12
+
+### Added
+
+- **Font and size for every text.** Axis labels and axis titles (each with their own), the labels of the mean, median, quartile, benchmark and normal-curve lines, the range bar (minimum and maximum boxes, shortcuts and summary), zone labels, value labels, legend, small-multiple titles, the statistics panel and annotations each have a *Font* and a *Font size*. The range bar grows with its text. Free, except on the cards that are Pro.
+- **Annotations (Pro).** A new *Annotation* field: a text measure whose value, on the rows that have one, is shown as a note beside the bar that holds them — "Supplier strike", "New warehouse". Notes are placed clear of the bars, with a leader line and a dot. *Annotations* card: show, maximum notes (0–12, default 5), font, size, text colour, background and line colour. The note also appears in the bar's tooltip.
+- **Strip plot (Pro).** One dot per row under the axis, so the rows behind each bar are visible — gaps, clusters and single extreme values a bar hides. Dot size, colour and opacity. Above 5,000 rows, evenly spaced rows of the sorted data are drawn. The dots dim with the range bar, the selection and cross-highlighting, as the bars do.
+- **Line width.** Mean, median, P25/P75, normal curve (Pro) and cumulative line (Pro), from 0.5 to 8. The legend draws each line at its width; the dots of the cumulative line follow it.
+- **Background card.** A colour for the whole visual (empty = the style's) and *Transparent*. With small multiples, the style's background goes on each panel and the visual stays transparent, so the panel background and the visual background are set independently.
+- **Copy or paste format** (*Style template* card). While editing, a panel inside the visual shows its formatting as text, to copy into another Histogram Pro in the same report or another one. Colours, fonts, sizes, lines and switches travel; texts, fx rules, bins, trims, cut points, the benchmark value and accessibility settings stay. No network, no files, no permissions. Free.
+
+### Changed
+
+- **Text sizes are in points**, like the native visuals. The default sizes are new (9 pt for axis, labels and legend; 10 pt for axis titles and small-multiple titles; 7 pt as the minimum). A size you typed by hand keeps its number and looks about a third larger. The default font is the one shared by the TCViz visuals.
+- **The chart shrinks as a whole in small tiles.** Below 760 × 440 px the chart is drawn at its full layout and scaled down (to 60 % at most), so it keeps its proportions instead of losing the plot to the axes. Text is never drawn below the minimum size.
+- **Report-size layout.** The labels of the mean, median and quartile lines share a row when they do not touch, instead of one row per line. When value labels would overlap on narrow bars, the label of the taller bar is kept; every value is still in the tooltip. The note *"Axis clipped to the long tail"* has its own band and no longer covers the axis. The statistics panel is as wide as its text.
+- **Pro preview watermark.** It now also says how to get Pro: *"1-month free trial: Buy now"*. No price, because it depends on the country.
+
+### Fixed
+
+- **Selections that could freeze Power BI Desktop.** When a bar cannot use the exact filter (drill mode, or a model with no table.column target), the visual selects row by row; it now does so up to 1,000 rows and above that declines and says so. The exact filter is unchanged, up to 10,000 distinct values.
+- **Filter and selection at the same time.** The exact filter and the row selection are never active together: applying one clears the other.
+- **Context menu on a bar.** A bar that holds several rows opened the context menu with the identity of its first row only. It now opens without a row identity; a bar with a single row still passes it.
+
+---
+
 ## [1.6.0.0] — 2026-11
 
 ### Added

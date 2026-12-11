@@ -377,7 +377,7 @@ const STRIP_MAX = 5000;
 
 // ─── Accessibility (1.6) ──────────────────────────────────────────────────────
 
-interface A11y { hcMode: string; focusColor: string; focusWidth: number; minText: number; }
+interface A11y { hcMode: string; focusColor: string; focusWidth: number; minText: number; minTextPt?: number; }
 // minText: el panel lo guarda en pt (1.7, como el resto de tamaños); readA11y lo devuelve en px.
 const A11Y_DEFAULTS: A11y = { hcMode: "auto", focusColor: "#1A73E8", focusWidth: 2, minText: TEXT_DEFAULTS.minText as number };
 
@@ -389,6 +389,7 @@ function readA11y(dv: DataView): A11y {
         focusColor: getColor(obj, "accessibility", "focusColor", A11Y_DEFAULTS.focusColor),
         focusWidth: n("focusWidth", A11Y_DEFAULTS.focusWidth, 1, 6),
         minText: ptToPx(n("minTextSize", A11Y_DEFAULTS.minText, 5, 24)),
+        minTextPt: n("minTextSize", A11Y_DEFAULTS.minText, 5, 24),   // lo que enseña el panel: pt, sin escala
     };
 }
 
@@ -3470,7 +3471,7 @@ export class Visual implements IVisual {
                         [["auto", "Enum_hc_auto", "Automatic (Windows setting)"], ["on", "Enum_hc_on", "On"]], true),
                     col("acc_fc", "Focus color", "accessibility", "focusColor", this.a11y.focusColor),
                     num("acc_fw", "Focus width", "accessibility", "focusWidth", this.a11y.focusWidth),
-                    num("acc_mt", "Minimum text size", "accessibility", "minTextSize", this.a11y.minText),
+                    num("acc_mt", "Minimum text size", "accessibility", "minTextSize", this.a11y.minTextPt ?? A11Y_DEFAULTS.minText),
                 ]),
             ]
         };

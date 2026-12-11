@@ -269,6 +269,10 @@ async def main():
         check("tamaño de informe: etiquetas de valor sin pisarse", r["nvl"] > 3 and not r["vl"], str(r))
         check("tamaño de informe: μ, Q1 y Q3 sin pisarse y en menos de tres filas", not r["ref"] and r["filas"] < 3, str(r))
         await pg.close()
+        pg = await page(b, "sim_pro", dv(), 456, 264)
+        mt = await pg.evaluate("() => __v.getFormattingModel().cards.find(c => c.uid === 'accessibility_card').groups[0].slices.find(s => s.uid === 'acc_mt').control.properties.value")
+        check("Accesibilidad: el panel enseña el texto mínimo en pt (7), también al encoger", mt == 7, str(mt))
+        await pg.close()
         print("Selección: tope de select(), un mecanismo a la vez, menú contextual")
         clic = """(ev) => { const bars = Array.from(document.querySelectorAll('.hp-bar')); const big = bars.reduce((m, b) => +b.getAttribute('height') > +m.getAttribute('height') ? b : m);
             __calls.length = 0; big.dispatchEvent(new MouseEvent(ev, { bubbles: true, clientX: 10, clientY: 10 })); return { calls: __calls.slice(), aviso: !!document.querySelector('.oversized-notice') }; }"""
