@@ -1527,5 +1527,38 @@
   "オン",
   "开",
   "켜기"
+ ],
+ "Font": [
+  "Fonte",
+  "Police",
+  "Schriftart",
+  "Carattere",
+  "Lettertype",
+  "Czcionka",
+  "フォント",
+  "字体",
+  "글꼴"
+ ],
+ "Title font": [
+  "Fonte do título",
+  "Police du titre",
+  "Schriftart des Titels",
+  "Carattere del titolo",
+  "Lettertype van titel",
+  "Czcionka tytułu",
+  "タイトルのフォント",
+  "标题字体",
+  "제목 글꼴"
+ ],
+ "Copy or paste format": [
+  "Copiar ou colar formatação",
+  "Copier ou coller la mise en forme",
+  "Format kopieren oder einfügen",
+  "Copia o incolla il formato",
+  "Opmaak kopiëren of plakken",
+  "Kopiuj lub wklej formatowanie",
+  "書式のコピーまたは貼り付け",
+  "复制或粘贴格式",
+  "서식 복사 또는 붙여넣기"
  ]
 }

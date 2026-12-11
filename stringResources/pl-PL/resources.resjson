@@ -187,5 +187,11 @@
   "Enum_hc_on": "Włączone",
   "Prop_accessibility_focusColor": "Kolor fokusu",
   "Prop_accessibility_focusWidth": "Grubość fokusu",
-  "Prop_accessibility_minTextSize": "Minimalny rozmiar tekstu"
+  "Prop_accessibility_minTextSize": "Minimalny rozmiar tekstu",
+  "Prop_axes_fontFamily": "Czcionka",
+  "Prop_legend_fontFamily": "Czcionka",
+  "Prop_valueLabels_fontFamily": "Czcionka",
+  "Prop_zones_fontFamily": "Czcionka",
+  "Prop_smallMultiples_titleFontFamily": "Czcionka tytułu",
+  "Prop_style_copyFormat": "Kopiuj lub wklej formatowanie"
 }

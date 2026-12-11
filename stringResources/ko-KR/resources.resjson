@@ -187,5 +187,11 @@
   "Enum_hc_on": "켜기",
   "Prop_accessibility_focusColor": "포커스 색",
   "Prop_accessibility_focusWidth": "포커스 두께",
-  "Prop_accessibility_minTextSize": "최소 텍스트 크기"
+  "Prop_accessibility_minTextSize": "최소 텍스트 크기",
+  "Prop_axes_fontFamily": "글꼴",
+  "Prop_legend_fontFamily": "글꼴",
+  "Prop_valueLabels_fontFamily": "글꼴",
+  "Prop_zones_fontFamily": "글꼴",
+  "Prop_smallMultiples_titleFontFamily": "제목 글꼴",
+  "Prop_style_copyFormat": "서식 복사 또는 붙여넣기"
 }

@@ -187,5 +187,11 @@
   "Enum_hc_on": "オン",
   "Prop_accessibility_focusColor": "フォーカスの色",
   "Prop_accessibility_focusWidth": "フォーカスの幅",
-  "Prop_accessibility_minTextSize": "最小のテキスト サイズ"
+  "Prop_accessibility_minTextSize": "最小のテキスト サイズ",
+  "Prop_axes_fontFamily": "フォント",
+  "Prop_legend_fontFamily": "フォント",
+  "Prop_valueLabels_fontFamily": "フォント",
+  "Prop_zones_fontFamily": "フォント",
+  "Prop_smallMultiples_titleFontFamily": "タイトルのフォント",
+  "Prop_style_copyFormat": "書式のコピーまたは貼り付け"
 }

@@ -132,6 +132,13 @@
           "type": {
             "bool": true
           }
+        },
+        "copyFormat": {
+          "displayName": "Copy or paste format",
+          "displayNameKey": "Prop_style_copyFormat",
+          "type": {
+            "bool": true
+          }
         }
       }
     },
@@ -326,6 +333,15 @@
           "type": {
             "formatting": {
               "fontSize": true
+            }
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_axes_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
             }
           }
         },
@@ -599,6 +615,15 @@
             "numeric": true
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_legend_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "color": {
           "displayName": "Font color",
           "displayNameKey": "Prop_legend_color",
@@ -806,6 +831,15 @@
           "type": {
             "numeric": true
           }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_zones_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
         }
       }
     },
@@ -825,6 +859,15 @@
           "displayNameKey": "Prop_smallMultiples_titleFontSize",
           "type": {
             "numeric": true
+          }
+        },
+        "titleFontFamily": {
+          "displayName": "Title font",
+          "displayNameKey": "Prop_smallMultiples_titleFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "titleColor": {
@@ -918,6 +961,15 @@
           "type": {
             "formatting": {
               "fontSize": true
+            }
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_valueLabels_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
             }
           }
         },

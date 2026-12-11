@@ -187,5 +187,11 @@
   "Prop_accessibility_focusColor": "Color del foco",
   "Prop_accessibility_focusWidth": "Grosor del foco",
   "Prop_accessibility_minTextSize": "Tamaño mínimo del texto",
-  "Enum_hc_on": "Activado"
+  "Enum_hc_on": "Activado",
+  "Prop_axes_fontFamily": "Fuente",
+  "Prop_legend_fontFamily": "Fuente",
+  "Prop_valueLabels_fontFamily": "Fuente",
+  "Prop_zones_fontFamily": "Fuente",
+  "Prop_smallMultiples_titleFontFamily": "Fuente del título",
+  "Prop_style_copyFormat": "Copiar o pegar formato"
 }

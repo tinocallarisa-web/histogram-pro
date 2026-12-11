@@ -18,6 +18,8 @@ import ILocalizationManager = powerbi.extensibility.ILocalizationManager;
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
+import { FONT_STACK, fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
+import { EspecificacionFormato, PanelFormato, PropiedadFormato, cambiosFormato, crearPanelFormato } from "./comun/plantilla";
 import {
     HtmlSubSelectableClass, HtmlSubSelectionHelper, SubSelectableDisplayNameAttribute,
     SubSelectableObjectNameAttribute, SubSelectableTypeAttribute,
@@ -26,6 +28,8 @@ import {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const FREE_MAX_BINS = 10;
+/** 1.7: tamaño a partir del cual el gráfico ya no encoge (como Pareto 1.10 y Waterfall). */
+const LIENZO_W = 760, LIENZO_H = 440;
 // Un BasicFilter se convierte en un IN() de DAX y el coste crece con el numero
 // de valores. Medido en Pareto Chart Pro sobre un modelo de 500.000 entidades
 // en el Servicio, con claves enteras: 10.000 va fluido en importado y lento
@@ -53,7 +57,7 @@ function matchesPlan(spIdentifier: unknown, planId: string): boolean {
 const BASE_DEFAULTS = {
     bins: 10, trimLower: 0, trimUpper: 0,
     barColor: "#00E5FF", barOpacity: 80, borderColor: "#0B1437", borderWidth: 1, barGap: 2,
-    axisColor: "#B0BEC5", gridColor: "#263238", axisFontSize: 10,
+    axisColor: "#B0BEC5", gridColor: "#263238", axisFontSize: TEXT_DEFAULTS.axis as number, axisFont: "",
     showXLabel: true, showYLabel: true,
     showMean: true, meanColor: "#FF4081",
     showMedian: true, medianColor: "#69F0AE",
@@ -63,18 +67,18 @@ const BASE_DEFAULTS = {
     showBenchmark: false, benchmarkValue: 0, benchmarkColor: "#FF6B6B", benchmarkLabel: "Target",
     bmColorBars: false, bmAboveColor: "#FF6B6B", bmBelowColor: "#00E5FF",
     zShow: false, zCut1: 0, zCut2: 0, zColor1: "#69F0AE", zColor2: "#FFD740", zColor3: "#FF6B6B",
-    zLabels: true, zValueShare: true, zLabelBg: "", zLabelBgOpacity: 75, zLabelColor: "", zLabelSize: 0,
-    smColumns: 0, smGap: 14, smTitleSize: 12, smTitleColor: "#6B7785", smTitleBold: true, smTitleAlign: "left",
+    zLabels: true, zValueShare: true, zLabelBg: "", zLabelBgOpacity: 75, zLabelColor: "", zLabelSize: 0, zLabelFont: "",
+    smColumns: 0, smGap: 14, smTitleSize: TEXT_DEFAULTS.smTitle as number, smTitleFont: "", smTitleColor: "#6B7785", smTitleBold: true, smTitleAlign: "left",
     smBackground: "", smBorder: false, smBorderColor: "#E1DFDD",
     statsBgColor: "#000000", statsBgOpacity: 35, labelBgColor: "#FFFFFF", labelBgOpacity: 75,
-    legendFontSize: 9, legendColor: "#B0BEC5",
+    legendFontSize: TEXT_DEFAULTS.legend as number, legendFont: "", legendColor: "#B0BEC5",
     showLegend: false, legendBottom: false,
     legendMeanLabel: "Mean", legendMedianLabel: "Median", legendP25Label: "P25", legendP75Label: "P75", legendNormalLabel: "Normal",
     ibcsMode: false,
     showNormal: false, normalColor: "#7C4DFF",
     showCumulative: false, cumulativeColor: "#FF9F43",
     showStats: true, statsColor: "#B0BEC5",
-    showValueLabels: false, vlFontSize: 9, vlColor: "#E0E6FF", vlShowPercent: false,
+    showValueLabels: false, vlFontSize: TEXT_DEFAULTS.dataLabel as number, vlFont: "", vlColor: "#E0E6FF", vlShowPercent: false,
     template: "report", rangeShow: true, rangeShortcuts: true, rangeColor: "", rangeInColor: "", rangeOutColor: "",
 };
 
@@ -194,7 +198,7 @@ function reportLook(host: IVisualHost): StyleLook {
 interface Settings {
     bins: number; trimLower: number; trimUpper: number;
     barColor: string; barOpacity: number; borderColor: string; borderWidth: number; barGap: number;
-    axisColor: string; gridColor: string; axisFontSize: number;
+    axisColor: string; gridColor: string; axisFontSize: number; axisFont: string;
     showXLabel: boolean; showYLabel: boolean;
     showMean: boolean; meanColor: string;
     showMedian: boolean; medianColor: string;
@@ -204,18 +208,18 @@ interface Settings {
     showBenchmark: boolean; benchmarkValue: number; benchmarkColor: string; benchmarkLabel: string;
     bmColorBars: boolean; bmAboveColor: string; bmBelowColor: string;
     zShow: boolean; zCut1: number; zCut2: number; zColor1: string; zColor2: string; zColor3: string;
-    zLabels: boolean; zValueShare: boolean; zLabelBg: string; zLabelBgOpacity: number; zLabelColor: string; zLabelSize: number;
-    smColumns: number; smGap: number; smTitleSize: number; smTitleColor: string; smTitleBold: boolean; smTitleAlign: string;
+    zLabels: boolean; zValueShare: boolean; zLabelBg: string; zLabelBgOpacity: number; zLabelColor: string; zLabelSize: number; zLabelFont: string;
+    smColumns: number; smGap: number; smTitleSize: number; smTitleFont: string; smTitleColor: string; smTitleBold: boolean; smTitleAlign: string;
     smBackground: string; smBorder: boolean; smBorderColor: string;
     statsBgColor: string; statsBgOpacity: number; labelBgColor: string; labelBgOpacity: number;
-    legendFontSize: number; legendColor: string;
+    legendFontSize: number; legendFont: string; legendColor: string;
     showLegend: boolean; legendBottom: boolean;
     legendMeanLabel: string; legendMedianLabel: string; legendP25Label: string; legendP75Label: string; legendNormalLabel: string;
     ibcsMode: boolean;
     showNormal: boolean; normalColor: string;
     showCumulative: boolean; cumulativeColor: string;
     showStats: boolean; statsColor: string;
-    showValueLabels: boolean; vlFontSize: number; vlColor: string; vlShowPercent: boolean;
+    showValueLabels: boolean; vlFontSize: number; vlFont: string; vlColor: string; vlShowPercent: boolean;
     template: string; rangeShow: boolean; rangeShortcuts: boolean; rangeColor: string; rangeInColor: string; rangeOutColor: string;
 }
 
@@ -249,6 +253,7 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         axisColor: getColor(obj, "axes", "axisColor", DEFAULTS.axisColor),
         gridColor: getColor(obj, "axes", "gridColor", DEFAULTS.gridColor),
         axisFontSize: getValue<number>(obj, "axes", "fontSize", DEFAULTS.axisFontSize),
+        axisFont: getValue<string>(obj, "axes", "fontFamily", DEFAULTS.axisFont),
         showXLabel: getValue<boolean>(obj, "axes", "showXLabel", DEFAULTS.showXLabel),
         showYLabel: getValue<boolean>(obj, "axes", "showYLabel", DEFAULTS.showYLabel),
         showMean: getValue<boolean>(obj, "statistics", "showMean", DEFAULTS.showMean),
@@ -280,8 +285,10 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         zLabelBgOpacity: getValue<number>(obj, "zones", "labelBgOpacity", DEFAULTS.zLabelBgOpacity),
         zLabelColor: getColor(obj, "zones", "labelColor", DEFAULTS.zLabelColor),
         zLabelSize: getValue<number>(obj, "zones", "labelSize", DEFAULTS.zLabelSize),
+        zLabelFont: getValue<string>(obj, "zones", "fontFamily", DEFAULTS.zLabelFont),
         smColumns: getValue<number>(obj, "smallMultiples", "columns", DEFAULTS.smColumns),
         smTitleSize: getValue<number>(obj, "smallMultiples", "titleFontSize", DEFAULTS.smTitleSize),
+        smTitleFont: getValue<string>(obj, "smallMultiples", "titleFontFamily", DEFAULTS.smTitleFont),
         smTitleColor: getColor(obj, "smallMultiples", "titleColor", DEFAULTS.smTitleColor),
         smGap: getValue<number>(obj, "smallMultiples", "gap", DEFAULTS.smGap),
         smTitleBold: getValue<boolean>(obj, "smallMultiples", "titleBold", DEFAULTS.smTitleBold),
@@ -294,6 +301,7 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         labelBgColor: getColor(obj, "statistics", "labelBgColor", DEFAULTS.labelBgColor),
         labelBgOpacity: getValue<number>(obj, "statistics", "labelBgOpacity", DEFAULTS.labelBgOpacity),
         legendFontSize: getValue<number>(obj, "legend", "fontSize", DEFAULTS.legendFontSize),
+        legendFont: getValue<string>(obj, "legend", "fontFamily", DEFAULTS.legendFont),
         legendColor: getColor(obj, "legend", "color", DEFAULTS.legendColor),
         showLegend: getValue<boolean>(obj, "legend", "show", DEFAULTS.showLegend),
         legendBottom: getValue<boolean>(obj, "legend", "bottom", DEFAULTS.legendBottom),
@@ -311,6 +319,7 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         statsColor: getColor(obj, "statistics", "statsColor", DEFAULTS.statsColor),
         showValueLabels: getValue<boolean>(obj, "valueLabels", "show", DEFAULTS.showValueLabels),
         vlFontSize: getValue<number>(obj, "valueLabels", "fontSize", DEFAULTS.vlFontSize),
+        vlFont: getValue<string>(obj, "valueLabels", "fontFamily", DEFAULTS.vlFont),
         vlColor: getColor(obj, "valueLabels", "color", DEFAULTS.vlColor),
         vlShowPercent: getValue<boolean>(obj, "valueLabels", "showPercent", DEFAULTS.vlShowPercent),
     };
@@ -319,7 +328,8 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
 // ─── Accessibility (1.6) ──────────────────────────────────────────────────────
 
 interface A11y { hcMode: string; focusColor: string; focusWidth: number; minText: number; }
-const A11Y_DEFAULTS: A11y = { hcMode: "auto", focusColor: "#1A73E8", focusWidth: 2, minText: 6 };
+// minText: el panel lo guarda en pt (1.7, como el resto de tamaños); readA11y lo devuelve en px.
+const A11Y_DEFAULTS: A11y = { hcMode: "auto", focusColor: "#1A73E8", focusWidth: 2, minText: TEXT_DEFAULTS.minText as number };
 
 function readA11y(dv: DataView): A11y {
     const obj = dv?.metadata?.objects;
@@ -328,7 +338,7 @@ function readA11y(dv: DataView): A11y {
         hcMode: String(getValue<string>(obj, "accessibility", "highContrast", A11Y_DEFAULTS.hcMode)) === "on" ? "on" : "auto",
         focusColor: getColor(obj, "accessibility", "focusColor", A11Y_DEFAULTS.focusColor),
         focusWidth: n("focusWidth", A11Y_DEFAULTS.focusWidth, 1, 6),
-        minText: n("minTextSize", A11Y_DEFAULTS.minText, 6, 24),
+        minText: ptToPx(n("minTextSize", A11Y_DEFAULTS.minText, 5, 24)),
     };
 }
 
@@ -404,6 +414,10 @@ export class Visual implements IVisual {
     private host: IVisualHost;
     private container: d3.Selection<HTMLDivElement, unknown, null, undefined>;
     private svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
+    /** 1.7: lienzo que encoge entero (SVG + mínimo/máximo escritos) por debajo de LIENZO_W × LIENZO_H. */
+    private lienzo: d3.Selection<HTMLDivElement, unknown, null, undefined>;
+    /** Escala del lienzo en este render (0,6–1). */
+    private escala = 1;
     private events: IVisualEventService;
     private tooltipService: ITooltipService;
     private selectionManager: ISelectionManager;
@@ -424,6 +438,8 @@ export class Visual implements IVisual {
     public visualOnObjectFormatting: powerbi.extensibility.visual.VisualOnObjectFormatting;
     private subSelectionHelper: HtmlSubSelectionHelper;
     private formatMode = false;
+    /** 1.7: panel de copiar/pegar formato (pieza común plantilla.ts). */
+    private panelFormato: PanelFormato | null = null;
     private guideEl: HTMLDivElement;
     private guideStep = 2;
     /** Stays open while the session lasts: choosing a style stores a property, and that must not close it. */
@@ -570,7 +586,9 @@ export class Visual implements IVisual {
             .classed("histogram-pro-container", true)
             .style("width", "100%").style("height", "100%").style("position", "relative");
 
-        this.svg = this.container.append("svg");
+        this.lienzo = this.container.append("div").classed("hp-lienzo", true)
+            .style("position", "absolute").style("left", "0").style("top", "0").style("transform-origin", "0 0");
+        this.svg = this.lienzo.append("svg");
         this.guideEl = (this.container.node() as HTMLElement).appendChild(document.createElement("div"));
         this.watermarkEl = createProWatermark(this.container.node() as HTMLElement);
         this.guideEl.className = "hp-guide";
@@ -953,7 +971,7 @@ export class Visual implements IVisual {
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#90A4AE")
             .attr("font-size", this.fz(9))
-            .attr("font-family", "Segoe UI, sans-serif")
+            .attr("font-family", FONT_STACK)
             .text(this.tf("UI_Clamp", "Axis clipped to the long tail · the last bar holds everything above {0}", hiLabel));
     }
 
@@ -968,7 +986,7 @@ export class Visual implements IVisual {
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#B26A00")
             .attr("font-size", this.fz(10))
-            .attr("font-family", "Segoe UI, sans-serif")
+            .attr("font-family", FONT_STACK)
             .text(txt);
     }
 
@@ -1293,8 +1311,15 @@ export class Visual implements IVisual {
     private render(options: VisualUpdateOptions): void {
         this.binIds = [];
         const dataView = options.dataViews?.[0];
-        const width = options.viewport.width;
-        const height = options.viewport.height;
+        // 1.7, encoger entero (norma de cartera, como Pareto 1.10): por debajo de 760×440 se dibuja a un tamaño lógico
+        // mayor y el lienzo se reduce con transform, de 1 a 0,6. Todo encoge junto y conserva su disposición; el mínimo
+        // de texto de Accesibilidad sigue mandando sobre el tamaño que se ve (fz() divide por la escala).
+        const vw = options.viewport.width, vh = options.viewport.height;
+        this.escala = Math.min(1, Math.max(0.6, Math.min(vw / LIENZO_W, vh / LIENZO_H)));
+        const width = vw / this.escala;
+        const height = vh / this.escala;
+        this.lienzo.style("width", width + "px").style("height", height + "px")
+            .style("transform", this.escala < 1 ? `scale(${this.escala})` : null);
 
         const active = (this.container.node() as HTMLElement)?.ownerDocument?.activeElement;
         // Only while navigating with the keyboard. A mouse click focuses the bar it hits,
@@ -1304,9 +1329,9 @@ export class Visual implements IVisual {
         this.painting = true;
         this.svg.selectAll("*").remove();
         renderProWatermark(this.watermarkEl, null);   // la marca es HTML: no se va con el SVG
-        this.container.selectAll(".hp-range-input").remove();
+        this.lienzo.selectAll(".hp-range-input").remove();
         this.painting = false;
-        this.svg.attr("width", width).attr("height", height).style("font-family", "'Segoe UI', sans-serif");
+        this.svg.attr("width", width).attr("height", height).style("font-family", FONT_STACK);
 
         if (!dataView?.categorical?.values?.[0]) {
             this.showLandingPage(width, height);
@@ -1314,10 +1339,18 @@ export class Visual implements IVisual {
         }
 
         this.a11y = readA11y(dataView);
+        this.a11y.minText /= this.escala;   // en unidades del lienzo: lo que se ve no baja del mínimo
         const tplStored = String(dataView.metadata?.objects?.["style"]?.["template"] ?? DEFAULTS.template);
         STYLES.report = reportLook(this.host);
         const styleOk = tplStored === "report" || tplStored === "classic" || this.allow("style templates");
         const settings = parseSettings(dataView, styleOk);
+        // El panel muestra lo guardado (pt). Para pintar, los tamaños pasan a px (1.7, norma de cartera: pt como los nativos).
+        this.currentSettings = { ...settings };
+        settings.axisFontSize = ptToPx(settings.axisFontSize);
+        settings.vlFontSize = ptToPx(settings.vlFontSize);
+        settings.smTitleSize = ptToPx(settings.smTitleSize);
+        settings.legendFontSize = settings.legendFontSize ? ptToPx(settings.legendFontSize) : 0;
+        settings.zLabelSize = settings.zLabelSize > 0 ? ptToPx(settings.zLabelSize) : 0;
         // Tamaño mínimo de texto (Accesibilidad, 1.6): las fuentes que elige el usuario no bajan de él; las fijas pasan por fz().
         const mt = this.a11y.minText;
         settings.axisFontSize = Math.max(mt, settings.axisFontSize);
@@ -1325,7 +1358,6 @@ export class Visual implements IVisual {
         settings.smTitleSize = Math.max(mt, settings.smTitleSize);
         if (settings.legendFontSize) settings.legendFontSize = Math.max(mt, settings.legendFontSize);
         if (settings.zLabelSize > 0) settings.zLabelSize = Math.max(mt, settings.zLabelSize);
-        this.currentSettings = { ...settings };
         const host = this.container.node() as HTMLElement;
         host.style.setProperty("--hp-focus", this.pal().isHighContrast ? (this.pal().foregroundSelected?.value ?? "#FFFF00") : this.a11y.focusColor);
         host.style.setProperty("--hp-focus-w", this.a11y.focusWidth + "px");
@@ -1514,6 +1546,14 @@ export class Visual implements IVisual {
             settings.axisFontSize = Math.max(8, baseAxisFont - 1);
         }
 
+        // Con recorte manual de outliers (Pro) manda el usuario; si no, el eje se
+        // calcula de forma resistente a colas largas.
+        const manualTrim = trimOk && (settings.trimLower > 0 || settings.trimUpper > 0);
+        // Small multiples share one value axis: the same bins in every panel, or the
+        // shapes could not be compared.
+        const rd = shared ? shared.rd : (manualTrim ? { lo: dMin, hi: dMax, clamped: false } : robustDomain(data));
+        this.axisClamped = rd.clamped;
+
         // Reserve extra margin for the horizontal legend so it never overlaps the plot
         const legendFs  = Math.max(this.fz(6), settings.legendFontSize || Math.max(8, settings.axisFontSize - 1));
         const legendRowH = settings.showLegend ? legendFs + 12 : 0;  // line height + padding
@@ -1531,17 +1571,12 @@ export class Visual implements IVisual {
         // part of the Pro preview. A reader without a licence gets the free bar alone.
         const shortcutsOn = rangeOn && settings.rangeShortcuts && width >= 380 && height >= 260 && (this.isPro || this.proPreview);
         const rangeH = rangeOn ? 44 : 0, chipsH = shortcutsOn ? 26 : 0;
-        const marginB = marginB0 + rangeH + chipsH + (rangeOn ? 12 : 0);
+        // 1.7: la nota «eje recortado» tiene su franja; antes se pintaba encima de las marcas del eje y de los atajos.
+        const noteH = !shared && rd.clamped ? this.fz(9) + 6 : 0;
+        const marginB = marginB0 + rangeH + chipsH + (rangeOn ? 12 : 0) + noteH;
         const plotW = Math.max(20, width - marginL - marginR);
         const plotH = Math.max(20, height - marginT - marginB);
 
-        // Con recorte manual de outliers (Pro) manda el usuario; si no, el eje se
-        // calcula de forma resistente a colas largas.
-        const manualTrim = trimOk && (settings.trimLower > 0 || settings.trimUpper > 0);
-        // Small multiples share one value axis: the same bins in every panel, or the
-        // shapes could not be compared.
-        const rd = shared ? shared.rd : (manualTrim ? { lo: dMin, hi: dMax, clamped: false } : robustDomain(data));
-        this.axisClamped = rd.clamped;
 
         const xScale = d3.scaleLinear().domain([rd.lo, rd.hi]).range([0, plotW]).nice();
         const xDomain = xScale.domain();
@@ -1675,7 +1710,7 @@ export class Visual implements IVisual {
                 .attr("text-anchor", centred ? "middle" : "start")
                 .attr("font-size", Math.max(9, settings.smTitleSize)).attr("font-weight", settings.smTitleBold ? "600" : "400")
                 .attr("fill", isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : settings.smTitleColor)
-                .attr("font-family", "Segoe UI, sans-serif")
+                .attr("font-family", FONT_STACK)
                 .text(title);
         }
         const g = this.svg.append("g").attr("transform", `translate(${ox + marginL},${oy + titleH + marginT})`);
@@ -1889,7 +1924,7 @@ export class Visual implements IVisual {
             // bh > 14 test came from labels drawn inside the bar and hid small bins.
             if (this.allow("value labels") && settings.showValueLabels && bh > 0) {
                 const labelVal = settings.vlShowPercent ? this.pct((bin.length / nFiltered) * 100) : fmtNum(bin.length);
-                barsG.append("text")
+                barsG.append("text").attr("class", "hp-vl")
                     .attr("x", bx + bw / 2).attr("y", by - 3)
                     .attr("text-anchor", "middle").attr("font-size", settings.vlFontSize)
                     .attr("fill", isHighContrast ? hcFg : settings.vlColor).text(labelVal);
@@ -2331,8 +2366,17 @@ export class Visual implements IVisual {
             }
         }
         this.renderTruncationNotice(width);
-        this.renderWatermark(width, height);
-        if (look.font) this.svg.selectAll("text").style("font-family", look.font);
+        this.renderWatermark(vw, vh);
+        // Fuentes (1.7): la del panel manda; sin elegir, la del estilo; sin estilo con fuente, la de la cartera.
+        // Ejes manda sobre todo el texto del gráfico; leyenda, etiquetas, zonas y títulos tienen la suya.
+        const fontOf = (v: string) => v ? fontStack(v) : (look.font || FONT_STACK);
+        const fAxis = fontOf(settings.axisFont);
+        this.svg.selectAll("text").style("font-family", fAxis);
+        this.svg.selectAll(".hp-legend text").style("font-family", settings.legendFont ? fontStack(settings.legendFont) : fAxis);
+        this.svg.selectAll(".hp-vl").style("font-family", settings.vlFont ? fontStack(settings.vlFont) : fAxis);
+        this.svg.selectAll(".zone-labels text").style("font-family", settings.zLabelFont ? fontStack(settings.zLabelFont) : fAxis);
+        this.svg.selectAll(".hp-sm-title").style("font-family", settings.smTitleFont ? fontStack(settings.smTitleFont) : fAxis);
+        this.svg.selectAll(".hp-stats text").style("font-family", "monospace");
         if (this.rangeFocus) {
             (this.svg.select(`.hp-handle-${this.rangeFocus}`).node() as HTMLElement | null)?.focus();
         }
@@ -2414,7 +2458,7 @@ export class Visual implements IVisual {
         const plain = (v: number) => String(Math.round(v * 100) / 100);
         const field = (side: "lo" | "hi", aria: string, value: string, on: boolean, x: number): HTMLInputElement | null => {
             if (plotW < 240) return null;
-            const inp = this.container.append("input").classed("hp-range-input", true)
+            const inp = this.lienzo.append("input").classed("hp-range-input", true)
                 .attr("type", "text").attr("inputmode", "decimal").attr("aria-label", aria).attr("placeholder", side === "lo" ? this.t("UI_Min", "Min") : this.t("UI_Max", "Max"))
                 .style("position", "absolute").style("left", `${o.left + x}px`).style("top", `${o.top + o.y + 13}px`)
                 .style("width", "62px").style("height", "20px").style("padding", "0 4px").style("box-sizing", "border-box")
@@ -2459,8 +2503,9 @@ export class Visual implements IVisual {
         // anywhere else brings the nearest handle there.
         let mode: "lo" | "hi" | "move" | null = null, grab = 0;
         const px = (e: PointerEvent) => {
+            // En unidades del lienzo: con el lienzo reducido (1.7) o el zoom de la página, la caja de pantalla no mide lo mismo.
             const r = (hit.node() as SVGRectElement).getBoundingClientRect();
-            return e.clientX - r.left - 8;
+            return (e.clientX - r.left) * ((plotW + 16) / (r.width || plotW + 16)) - 8;
         };
         hit.on("pointerdown", (e: PointerEvent) => {
             if (e.button) return;
@@ -2605,9 +2650,70 @@ export class Visual implements IVisual {
                 .attr("fill", this.pal().isHighContrast ? landFg : "#2B6CB0").attr("fill-opacity", this.pal().isHighContrast ? 0.4 : 0.18).attr("rx", 2);
         });
         this.svg.append("text").attr("x", cx).attr("y", cy - 50).attr("text-anchor", "middle")
-            .attr("font-size", this.fz(16)).attr("font-weight", "600").attr("fill", landFg).attr("font-family", "Segoe UI, sans-serif").text("Histogram Pro");
+            .attr("font-size", this.fz(16)).attr("font-weight", "600").attr("fill", landFg).attr("font-family", FONT_STACK).text("Histogram Pro");
         this.svg.append("text").attr("x", cx).attr("y", cy - 30).attr("text-anchor", "middle")
-            .attr("font-size", this.fz(12)).attr("fill", landFg).attr("fill-opacity", 0.75).attr("font-family", "Segoe UI, sans-serif").text(this.t("UI_Landing", "Add a numeric field to get started"));
+            .attr("font-size", this.fz(12)).attr("fill", landFg).attr("fill-opacity", 0.75).attr("font-family", FONT_STACK).text(this.t("UI_Landing", "Add a numeric field to get started"));
+    }
+
+    // ── Plantillas de formato (copiar y pegar, OKviz F13) ─────────────────────
+
+    /**
+     * Lo que no viaja: la guía y el propio interruptor; lo que cambia la lectura de la cifra (intervalos, recortes,
+     * cortes de las zonas, valor de referencia); las reglas fx (van con selector y se saltan solas) y la accesibilidad,
+     * que es de quien edita. Los textos (etiquetas de la leyenda, nombre de la referencia) nunca viajan.
+     */
+    private static readonly FORMATO_FUERA = ["style.guide", "style.copyFormat", "histogram.bins", "histogram.trimLower",
+        "histogram.trimUpper", "zones.cut1", "zones.cut2", "benchmark.value", "accessibility"];
+
+    /** Rangos de los números que viajan: lo que se pega fuera de rango se ignora. */
+    private static readonly FORMATO_RANGO: Record<string, [number, number]> = {
+        "histogram.barOpacity": [0, 100], "histogram.borderWidth": [0, 10], "histogram.barGap": [0, 30],
+        "axes.fontSize": [5, 40], "legend.fontSize": [0, 40], "valueLabels.fontSize": [5, 40], "zones.labelSize": [0, 40],
+        "zones.labelBgOpacity": [0, 100], "statistics.statsBgOpacity": [0, 100], "statistics.labelBgOpacity": [0, 100],
+        "smallMultiples.columns": [0, 36], "smallMultiples.gap": [0, 60], "smallMultiples.titleFontSize": [5, 40],
+    };
+
+    /**
+     * Lista blanca sacada del panel de formato. La pieza común lee tarjetas de formattingSettings; este panel está hecho
+     * a mano (como el del Sankey), así que la lista se arma aquí: tipo por control y rango.
+     */
+    private formatSpec(): EspecificacionFormato {
+        const out: EspecificacionFormato = {};
+        const fuera = Visual.FORMATO_FUERA;
+        const put = (d: any, p: PropiedadFormato) => {
+            if (!d || d.selector || fuera.indexOf(d.objectName) >= 0 || fuera.indexOf(d.objectName + "." + d.propertyName) >= 0) return;
+            const r = Visual.FORMATO_RANGO[d.objectName + "." + d.propertyName];
+            if (r && p.tipo === "numero") { p.min = r[0]; p.max = r[1]; }
+            (out[d.objectName] = out[d.objectName] || {})[d.propertyName] = p;
+        };
+        for (const c of (this.getFormattingModel() as any).cards || []) for (const g of c.groups || []) for (const sl of g.slices || []) {
+            const t = sl.control?.type, pr = sl.control?.properties || {};
+            if (t === powerbi.visuals.FormattingComponent.FontPicker) put(pr.descriptor, { tipo: "fuente" });
+            else if (t === powerbi.visuals.FormattingComponent.ColorPicker) put(pr.descriptor, { tipo: "color" });
+            else if (t === powerbi.visuals.FormattingComponent.ToggleSwitch) put(pr.descriptor, { tipo: "si" });
+            else if (t === powerbi.visuals.FormattingComponent.NumUpDown) put(pr.descriptor, { tipo: "numero" });
+            else if (t === powerbi.visuals.FormattingComponent.Dropdown) put(pr.descriptor, { tipo: "lista", valores: (pr.items || []).map((i: any) => String(i.value)) });
+        }
+        return out;
+    }
+
+    /** Panel de copiar/pegar formato: solo editando, fuera del modo formato y con interacciones. El clic persiste. */
+    private renderFormatPanel(): void {
+        const objs: any = this.lastDataView?.metadata?.objects ?? {};
+        const pedido = this.editing && !this.formatMode && this.canInteract && objs?.style?.copyFormat === true;
+        if (!pedido) { this.panelFormato?.el.remove(); this.panelFormato = null; return; }   // al cerrarlo se olvida lo pegado
+        const objetos = () => this.lastDataView?.metadata?.objects as any;
+        const spec = () => this.formatSpec();
+        this.panelFormato = this.panelFormato || crearPanelFormato({
+            visual: "histogram", nombre: "Histogram Pro", locale: String((this.host as any).locale || "en-US"), spec, objetos,
+            aplicar: nuevo => this.host.persistProperties(cambiosFormato(nuevo, objetos(), spec(), { style: { copyFormat: false } }) as any),
+            cerrar: () => this.host.persistProperties({ merge: [{ objectName: "style", selector: null as any, properties: { copyFormat: false } }] }),
+        });
+        const p = this.pal();
+        this.panelFormato.colores(p.isHighContrast ? { fondo: p.background?.value ?? "#000000", texto: p.foreground?.value ?? "#FFFFFF",
+            borde: p.foregroundSelected?.value ?? "#FFFF00" } : null);
+        const root = this.container.node() as HTMLElement;
+        if (this.panelFormato.el.parentNode !== root) root.appendChild(this.panelFormato.el);
     }
 
     // ── Setup guide ───────────────────────────────────────────────────────────
@@ -2758,12 +2864,13 @@ export class Visual implements IVisual {
     private afterRender(options: VisualUpdateOptions): void {
         this.syncSelection(options);
         this.updateGuide();
+        this.renderFormatPanel();
         if (!this.formatMode) return;
         const root = this.svg.node() as SVGSVGElement;
         const types = "click contextmenu keydown blur mousedown mousemove mouseover mouseout pointerdown pointermove pointerup pointercancel";
         this.svg.on(types, null);
         this.svg.selectAll("*").on(types, null);
-        this.container.selectAll<HTMLElement, unknown>(".hp-range-input").style("pointer-events", "none").property("disabled", true);
+        this.lienzo.selectAll<HTMLElement, unknown>(".hp-range-input").style("pointer-events", "none").property("disabled", true);
         if (this.rangeTimer !== null) { window.clearTimeout(this.rangeTimer); this.rangeTimer = null; }
         for (const [sel, obj, key, fb, kind] of Visual.SUB_SELECTABLES) {
             const name = this.t(key, fb).replace(/\s*\(Pro\)\s*$/, "");
@@ -2790,17 +2897,17 @@ export class Visual implements IVisual {
                 return { type: shape, fill: ref("histogram", "barColor", "Bar color"),
                     stroke: ref("histogram", "borderColor", "Border color"), strokeWidth: ref("histogram", "borderWidth", "Border width") } as any;
             case "axes":
-                return { type: text, fontSize: ref("axes", "fontSize", "Font size"), fontColor: ref("axes", "axisColor", "Axis text color") } as any;
+                return { type: text, fontFamily: ref("axes", "fontFamily", "Font"), fontSize: ref("axes", "fontSize", "Font size"), fontColor: ref("axes", "axisColor", "Axis text color") } as any;
             case "legend":
-                return { type: text, fontSize: ref("legend", "fontSize", "Font size"), fontColor: ref("legend", "color", "Font color") } as any;
+                return { type: text, fontFamily: ref("legend", "fontFamily", "Font"), fontSize: ref("legend", "fontSize", "Font size"), fontColor: ref("legend", "color", "Font color") } as any;
             case "statistics":
                 return { type: text, fontColor: ref("statistics", "statsColor", "Stats text color") } as any;
             case "zones":
-                return { type: text, fontSize: ref("zones", "labelSize", "Label font size"), fontColor: ref("zones", "labelColor", "Label text color") } as any;
+                return { type: text, fontFamily: ref("zones", "fontFamily", "Font"), fontSize: ref("zones", "labelSize", "Label font size"), fontColor: ref("zones", "labelColor", "Label text color") } as any;
             case "rangeBar":
                 return { type: shape, fill: ref("rangeBar", "color", "Range color") } as any;
             case "smallMultiples":
-                return { type: text, fontSize: ref("smallMultiples", "titleFontSize", "Title size"), fontColor: ref("smallMultiples", "titleColor", "Title color") } as any;
+                return { type: text, fontFamily: ref("smallMultiples", "titleFontFamily", "Title font"), fontSize: ref("smallMultiples", "titleFontSize", "Title size"), fontColor: ref("smallMultiples", "titleColor", "Title color") } as any;
         }
         return undefined;
     }
@@ -2895,6 +3002,11 @@ export class Visual implements IVisual {
             return { uid, displayName: isPro ? `${tr} (Pro)` : tr, revertToDefaultDescriptors: slices.map((sl: any) => sl.control.properties.descriptor),
                 groups: [{ uid: uid + "_g", displayName: "", slices }] };
         };
+        // 1.7: selector de fuente. Vacío = la del estilo (se muestra la de la cartera).
+        const fnt = (uid: string, name: string, obj: string, prop: string, val: string) => ({
+            uid, displayName: dn(obj, prop, name),
+            control: { type: powerbi.visuals.FormattingComponent.FontPicker, properties: { descriptor: { objectName: obj, propertyName: prop }, value: val || FONT_STACK } }
+        });
         const txt = (uid: string, name: string, obj: string, prop: string, val: string) => ({
             uid, displayName: dn(obj, prop, name),
             control: { type: powerbi.visuals.FormattingComponent.TextInput, properties: { descriptor: { objectName: obj, propertyName: prop }, value: val } }
@@ -2916,6 +3028,7 @@ export class Visual implements IVisual {
                         ["signal", "Enum_style_signal", "Signal"], ["aurora", "Enum_style_aurora", "Aurora"],
                         ["terrace", "Enum_style_terrace", "Terrace"]]),
                     tog("style_guide", "Setup guide", "style", "guide", this.guideOpen),
+                    tog("style_copy", "Copy or paste format", "style", "copyFormat", this.lastDataView?.metadata?.objects?.["style"]?.["copyFormat"] === true),
                 ]),
                 card("histogram_card", "Histogram", [
                     num("bins",        lbl("Number of bins"), "histogram", "bins",        s.bins),
@@ -2969,6 +3082,7 @@ export class Visual implements IVisual {
                     num("z_lop",    lbl("Label background opacity %"), "zones", "labelBgOpacity", s.zLabelBgOpacity),
                     col("z_lcol",   lbl("Label text color"), "zones", "labelColor", s.zLabelColor || s.axisColor),
                     num("z_lsize",  lbl("Label font size (0 = automatic)"), "zones", "labelSize", s.zLabelSize),
+                    fnt("z_lfont",  lbl("Font"),             "zones", "fontFamily", s.zLabelFont),
                 ]),
                 card("benchmark_card", "Benchmark", [
                     tog("bm_show",  "Show benchmark line", "benchmark", "show",  s.showBenchmark),
@@ -2982,6 +3096,7 @@ export class Visual implements IVisual {
                 card("valueLabels_card", lbl("Value labels"), [
                     tog("vl_show",    lbl("Show"),         "valueLabels", "show",        s.showValueLabels),
                     num("vl_size",    lbl("Font size"),    "valueLabels", "fontSize",    s.vlFontSize),
+                    fnt("vl_font",    lbl("Font"),         "valueLabels", "fontFamily",  s.vlFont),
                     col("vl_color",   lbl("Color"),        "valueLabels", "color",       s.vlColor),
                     tog("vl_percent", lbl("Show percent"), "valueLabels", "showPercent", s.vlShowPercent),
                 ]),
@@ -2992,6 +3107,7 @@ export class Visual implements IVisual {
                     col("axisColor",  "Axis color",   "axes", "axisColor",  s.axisColor),
                     col("gridColor",  "Grid color",   "axes", "gridColor",  s.gridColor),
                     num("fontSize",   "Font size",    "axes", "fontSize",   s.axisFontSize),
+                    fnt("axisFont",   "Font",         "axes", "fontFamily", s.axisFont),
                     tog("showXLabel", "Show X label", "axes", "showXLabel", s.showXLabel),
                     tog("showYLabel", "Show Y label", "axes", "showYLabel", s.showYLabel),
                 ]),
@@ -2999,6 +3115,7 @@ export class Visual implements IVisual {
                     tog("legend_show",   "Show legend",      "legend", "show",   s.showLegend),
                     tog("legend_bottom", "Position: bottom", "legend", "bottom", s.legendBottom),
                     num("legend_fs",     "Font size",        "legend", "fontSize", s.legendFontSize),
+                    fnt("legend_font",   "Font",             "legend", "fontFamily", s.legendFont),
                     col("legend_color",  "Font color",       "legend", "color", s.legendColor),
                     txt("leg_mean_lbl", "Mean label", "legend", "meanLabel", s.legendMeanLabel),
                     txt("leg_med_lbl", "Median label", "legend", "medianLabel", s.legendMedianLabel),
@@ -3009,6 +3126,7 @@ export class Visual implements IVisual {
                 card("smallMultiples_card", lbl("Small multiples"), [
                     num("sm_cols",  lbl("Columns (0 = automatic)"), "smallMultiples", "columns", s.smColumns),
                     num("sm_tsize", lbl("Title size"),          "smallMultiples", "titleFontSize", s.smTitleSize),
+                    fnt("sm_tfont", lbl("Title font"),          "smallMultiples", "titleFontFamily", s.smTitleFont),
                     num("sm_gap",   lbl("Space between panels"),     "smallMultiples", "gap", s.smGap),
                     col("sm_tcol",  lbl("Title color"),              "smallMultiples", "titleColor", s.smTitleColor),
                     tog("sm_tbold", lbl("Bold title"),               "smallMultiples", "titleBold", s.smTitleBold),

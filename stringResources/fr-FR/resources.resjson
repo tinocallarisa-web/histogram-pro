@@ -187,5 +187,11 @@
   "Enum_hc_on": "Activé",
   "Prop_accessibility_focusColor": "Couleur du focus",
   "Prop_accessibility_focusWidth": "Épaisseur du focus",
-  "Prop_accessibility_minTextSize": "Taille de texte minimale"
+  "Prop_accessibility_minTextSize": "Taille de texte minimale",
+  "Prop_axes_fontFamily": "Police",
+  "Prop_legend_fontFamily": "Police",
+  "Prop_valueLabels_fontFamily": "Police",
+  "Prop_zones_fontFamily": "Police",
+  "Prop_smallMultiples_titleFontFamily": "Police du titre",
+  "Prop_style_copyFormat": "Copier ou coller la mise en forme"
 }

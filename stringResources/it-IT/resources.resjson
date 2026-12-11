@@ -187,5 +187,11 @@
   "Enum_hc_on": "Attivato",
   "Prop_accessibility_focusColor": "Colore del focus",
   "Prop_accessibility_focusWidth": "Spessore del focus",
-  "Prop_accessibility_minTextSize": "Dimensione minima del testo"
+  "Prop_accessibility_minTextSize": "Dimensione minima del testo",
+  "Prop_axes_fontFamily": "Carattere",
+  "Prop_legend_fontFamily": "Carattere",
+  "Prop_valueLabels_fontFamily": "Carattere",
+  "Prop_zones_fontFamily": "Carattere",
+  "Prop_smallMultiples_titleFontFamily": "Carattere del titolo",
+  "Prop_style_copyFormat": "Copia o incolla il formato"
 }

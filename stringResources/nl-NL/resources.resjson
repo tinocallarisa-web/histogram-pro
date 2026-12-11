@@ -187,5 +187,11 @@
   "Enum_hc_on": "Aan",
   "Prop_accessibility_focusColor": "Kleur focus",
   "Prop_accessibility_focusWidth": "Breedte focus",
-  "Prop_accessibility_minTextSize": "Minimale tekstgrootte"
+  "Prop_accessibility_minTextSize": "Minimale tekstgrootte",
+  "Prop_axes_fontFamily": "Lettertype",
+  "Prop_legend_fontFamily": "Lettertype",
+  "Prop_valueLabels_fontFamily": "Lettertype",
+  "Prop_zones_fontFamily": "Lettertype",
+  "Prop_smallMultiples_titleFontFamily": "Lettertype van titel",
+  "Prop_style_copyFormat": "Opmaak kopiëren of plakken"
 }
