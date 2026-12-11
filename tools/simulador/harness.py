@@ -36,7 +36,7 @@ window.powerbi = { visuals: { plugins: {} }, extensibility: {} };
   fetchMoreData(){ return false; }, persistProperties(p){ __persist.push(p); }, launchUrl(){}, displayWarningIcon(){}, hideWarningIcon(){},
  };
  if (window.__license) window.__host.licenseManager = {
-   getAvailableServicePlans(){ return Promise.resolve({ plans: [], isLicenseUnsupportedEnv: false, isLicenseInfoAvailable: true }); },
+   getAvailableServicePlans(){ return Promise.resolve({ plans: window.__plans || [], isLicenseUnsupportedEnv: false, isLicenseInfoAvailable: true }); },
    notifyFeatureBlocked(){ return Promise.resolve(true); }, notifyLicenseRequired(){ return Promise.resolve(true); }, clearLicenseNotification(){ return Promise.resolve(true); } };
 })();
 """
@@ -70,7 +70,7 @@ def check(name, ok, detail=""):
     if not ok: FALLOS.append(name)
 
 
-async def page(browser, build, data, W=900, H=520, view=0, sys_hc=False, license=False, name=None, bg="#FFFFFF"):
+async def page(browser, build, data, W=900, H=520, view=0, sys_hc=False, license=False, name=None, bg="#FFFFFF", plans=None):
     drop = os.path.join(ROOT, ".tmp", build)
     guid = json.load(io.open(os.path.join(drop, "pbiviz.json"), encoding="utf-8"))["visual"]["guid"]
     pg = await browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=2)
@@ -79,7 +79,7 @@ async def page(browser, build, data, W=900, H=520, view=0, sys_hc=False, license
     pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.set_content(f"<html><body style='margin:0;background:{bg}'><div id='host' style='position:relative;width:{W}px;height:{H}px;overflow:hidden'></div></body></html>")
     await pg.add_style_tag(path=os.path.join(drop, "visual.css"))
-    await pg.add_script_tag(content=f"window.__sysHC = {json.dumps(sys_hc)}; window.__license = {json.dumps(license)};")
+    await pg.add_script_tag(content=f"window.__sysHC = {json.dumps(sys_hc)}; window.__license = {json.dumps(license)}; window.__plans = {json.dumps(plans)};")
     await pg.add_script_tag(content=STUB)
     await pg.add_script_tag(path=os.path.join(drop, "visual.js"))
     await pg.evaluate("(g) => { window.__v = powerbi.visuals.plugins[g].create({ element: document.getElementById('host'), host: __host }); }", guid)
@@ -209,6 +209,16 @@ async def main():
         wm = await pg.evaluate("() => { const w = document.querySelector('.tcviz-wm'); return w ? getComputedStyle(w).display : null; }")
         check("vista de lectura: sin marca", wm == "none", str(wm))
         await pg.close()
+        print("Licencia: plan nuevo y plan viejo (1.7)")
+        for sp, pro in [("tino_callarisa.histogram-pro-tcviz.histogram-pro", True), ("tino_callarisa.histogram-pro-tcviz.histogram-pro-tcviz", True),
+                        ("histogram-pro", True), ("tino_callarisa.histogram-pro-tcviz.otro-plan", False)]:
+            pg = await page(b, "sim_free", dv({"histogram": {"bins": 25}}), view=1, license=True, plans=[{"spIdentifier": sp, "state": 1}])
+            await pg.wait_for_timeout(300)
+            await pg.evaluate("([dv, W, H]) => __v.update({ dataViews: [dv], viewport: {width: W, height: H}, type: 2, viewMode: 1 })", [dv({"histogram": {"bins": 25}}), 900, 520])
+            await pg.wait_for_timeout(300)
+            wm = await pg.evaluate("() => { const w = document.querySelector('.tcviz-wm'); return w ? getComputedStyle(w).display : 'none'; }")
+            check(f"plan {sp}: {'Pro, sin marca' if pro else 'Free, con marca'}", (wm == "none") == pro, wm)
+            await pg.close()
         pg = await page(b, "sim_pro", None, 640, 400, name="10_landing")
         await pg.close()
 

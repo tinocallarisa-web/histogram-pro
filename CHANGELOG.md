@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **The chart shrinks as a whole in small tiles.** Below 760 × 440 px the chart is drawn at its full layout and scaled down (to 60 % at most), so it keeps its proportions instead of losing the plot to the axes. Text is never drawn below the minimum size.
 - **Report-size layout.** The labels of the mean, median and quartile lines share a row when they do not touch, instead of one row per line. When value labels would overlap on narrow bars, the label of the taller bar is kept; every value is still in the tooltip. The note *"Axis clipped to the long tail"* has its own band and no longer covers the axis. The statistics panel is as wide as its text.
 - **Pro preview watermark.** It now also says how to get Pro: *"1-month free trial: Buy now"*. No price, because it depends on the country.
+- **Licensing.** Pro is sold on a new plan in Partner Center (`histogram-pro`). The visual accepts both plans: licences bought on the earlier plan keep working.
 
 ### Fixed
 

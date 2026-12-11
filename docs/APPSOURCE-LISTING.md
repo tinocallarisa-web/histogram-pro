@@ -126,7 +126,7 @@ Support: support@tcviz.com
 
 ---
 
-## Plan description (Partner Center → plan histogram-pro-tcviz → Plan listing)
+## Plan description (Partner Center → NEW plan histogram-pro, 1.99/19 with a 1-month trial → Plan listing; old plan histogram-pro-tcviz: Stop sell once 1.7 is live, never delete)
 
 *(Rule of 11-12-2026: what Pro adds, then how to buy, then the licensing page. No price.)*
 

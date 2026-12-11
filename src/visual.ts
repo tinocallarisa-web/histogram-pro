@@ -44,12 +44,14 @@ const MAX_FILTER_VALUES = 10000;
 // 1.7: select() lleva una identidad pesada por fila y Desktop se bloquea con miles (barrido de cartera 25-11, como Donut).
 // El filtro exacto lleva escalares y sigue en 10.000; los caminos que pasan por select() se quedan en 1.000, con aviso.
 const MAX_SELECT_IDS = 1000;
-const PLAN_ID = "histogram-pro-tcviz";
+// 1.7: plan nuevo "histogram-pro" (1,99/19, 11-12-2026). El viejo "histogram-pro-tcviz" (4,99/39,99) queda con
+// Stop sell y sus clientes conservan el Pro: se aceptan los dos.
+const PLAN_IDS = ["histogram-pro", "histogram-pro-tcviz"];
 
 /**
  * spIdentifier es el Service ID completo que genera Partner Center para el plan
  * ("editor.oferta.plan", p.ej. "tino_callarisa.<oferta>.histogram-pro-tcviz"), no el Plan ID
- * corto: lo dice la documentacion de la licensing API. Comparar con === PLAN_ID dejaba en
+ * corto: lo dice la documentacion de la licensing API. Comparar con === el Plan ID dejaba en
  * Free a quien pagaba. Se acepta el Service ID que termina en ".<plan>" y tambien el Plan ID.
  */
 function matchesPlan(spIdentifier: unknown, planId: string): boolean {
@@ -748,7 +750,7 @@ export class Visual implements IVisual {
             // active and warning states represent a usable license", so a paying
             // customer keeps their features while a billing problem is resolved.
             this.isPro = result?.plans?.some(
-                p => matchesPlan(p.spIdentifier, PLAN_ID) &&
+                p => PLAN_IDS.some(id => matchesPlan(p.spIdentifier, id)) &&
                      (p.state === ServicePlanState.Active ||
                       p.state === ServicePlanState.Warning)
             ) ?? false;
