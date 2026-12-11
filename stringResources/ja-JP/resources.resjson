@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "中央値線の太さ",
   "Prop_statistics_quartileWidth": "P25/P75 線の太さ",
   "Prop_statistics_normalWidth": "正規曲線の太さ (Pro)",
-  "Prop_statistics_cumulativeWidth": "累積線の太さ (Pro)"
+  "Prop_statistics_cumulativeWidth": "累積線の太さ (Pro)",
+  "UI_WmTrial": "1 か月間の無料試用版: 今すぐ購入"
 }

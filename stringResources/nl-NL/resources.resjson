@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Lijndikte mediaan",
   "Prop_statistics_quartileWidth": "Lijndikte P25/P75",
   "Prop_statistics_normalWidth": "Lijndikte normaalcurve (Pro)",
-  "Prop_statistics_cumulativeWidth": "Lijndikte cumulatief (Pro)"
+  "Prop_statistics_cumulativeWidth": "Lijndikte cumulatief (Pro)",
+  "UI_WmTrial": "1 maand gratis proberen: Nu kopen"
 }

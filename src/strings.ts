@@ -72,6 +72,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} recortados",
         "UI_TruncDesktop": "Se muestran las primeras {0} filas: Desktop no puede cargar más. Publica en el servicio para ver la distribución completa.",
         "UI_TruncService": "Se muestran las primeras {0} filas: el conjunto de datos es mayor de lo que Power BI entrega a un visual.",
+        "UI_WmTrial": "Prueba gratis de 1 mes: Comprar ahora",
         "UI_ZoneRows": "{0} de las filas",
         "UI_ZoneValue": "{0} del valor"
     },
@@ -143,6 +144,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} cortados",
         "UI_TruncDesktop": "Mostrando as primeiras {0} linhas — o Desktop não carrega mais. Publique no serviço para ver a distribuição completa.",
         "UI_TruncService": "Mostrando as primeiras {0} linhas — o conjunto de dados é maior do que o Power BI entrega a um visual.",
+        "UI_WmTrial": "Teste grátis de 1 mês: Comprar agora",
         "UI_ZoneRows": "{0} das linhas",
         "UI_ZoneValue": "{0} do valor"
     },
@@ -210,6 +212,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} coupés",
         "UI_TruncDesktop": "Affichage des {0} premières lignes — Desktop ne peut pas en charger davantage. Publiez dans le service pour voir la distribution complète.",
         "UI_TruncService": "Affichage des {0} premières lignes — le jeu de données dépasse ce que Power BI transmet à un visuel.",
+        "UI_WmTrial": "Essai gratuit d’1 mois : Acheter maintenant",
         "UI_ZoneRows": "{0} des lignes",
         "UI_ZoneValue": "{0} de la valeur"
     },
@@ -277,6 +280,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} abgeschnitten",
         "UI_TruncDesktop": "Die ersten {0} Zeilen werden angezeigt — Desktop kann nicht mehr laden. Veröffentlichen Sie im Dienst, um die gesamte Verteilung zu sehen.",
         "UI_TruncService": "Die ersten {0} Zeilen werden angezeigt — das Dataset ist größer, als Power BI an ein Visual übergibt.",
+        "UI_WmTrial": "1 Monat kostenlos testen: Jetzt kaufen",
         "UI_ZoneRows": "{0} der Zeilen",
         "UI_ZoneValue": "{0} des Werts"
     },
@@ -347,6 +351,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} tagliati",
         "UI_TruncDesktop": "Sono visualizzate le prime {0} righe — Desktop non può caricarne altre. Pubblica nel servizio per la distribuzione completa.",
         "UI_TruncService": "Sono visualizzate le prime {0} righe — il set di dati supera ciò che Power BI passa a un oggetto visivo.",
+        "UI_WmTrial": "Prova gratuita di 1 mese: Acquista ora",
         "UI_ZoneRows": "{0} delle righe",
         "UI_ZoneValue": "{0} del valore"
     },
@@ -416,6 +421,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} afgekapt",
         "UI_TruncDesktop": "De eerste {0} rijen worden weergegeven — Desktop kan niet meer laden. Publiceer naar de service voor de volledige verdeling.",
         "UI_TruncService": "De eerste {0} rijen worden weergegeven — de gegevensset is groter dan wat Power BI aan een visual doorgeeft.",
+        "UI_WmTrial": "1 maand gratis proberen: Nu kopen",
         "UI_ZoneRows": "{0} van de rijen",
         "UI_ZoneValue": "{0} van de waarde"
     },
@@ -487,6 +493,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "Przycięte: {0}",
         "UI_TruncDesktop": "Wyświetlono pierwsze {0} wierszy — Desktop nie może załadować więcej. Opublikuj w usłudze, aby zobaczyć pełny rozkład.",
         "UI_TruncService": "Wyświetlono pierwsze {0} wierszy — zestaw danych jest większy, niż Power BI przekazuje do wizualizacji.",
+        "UI_WmTrial": "Miesięczny bezpłatny okres próbny: Kup teraz",
         "UI_ZoneRows": "{0} wierszy",
         "UI_ZoneValue": "{0} wartości"
     },
@@ -559,6 +566,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} 件をトリム",
         "UI_TruncDesktop": "最初の {0} 行を表示しています — Desktop ではこれ以上読み込めません。分布全体を見るにはサービスに発行してください。",
         "UI_TruncService": "最初の {0} 行を表示しています — データセットが Power BI からビジュアルに渡せる量を超えています。",
+        "UI_WmTrial": "1 か月間の無料試用版: 今すぐ購入",
         "UI_ZoneRows": "行の {0}",
         "UI_ZoneValue": "値の {0}"
     },
@@ -631,6 +639,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "已截去 {0}",
         "UI_TruncDesktop": "显示前 {0} 行 — Desktop 无法加载更多。发布到服务以查看完整分布。",
         "UI_TruncService": "显示前 {0} 行 — 数据集超出了 Power BI 传递给视觉对象的上限。",
+        "UI_WmTrial": "1 个月免费试用：立即购买",
         "UI_ZoneRows": "占行数的 {0}",
         "UI_ZoneValue": "占值的 {0}"
     },
@@ -703,6 +712,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0}개 절사",
         "UI_TruncDesktop": "처음 {0}개 행을 표시합니다 — Desktop에서는 더 불러올 수 없습니다. 전체 분포를 보려면 서비스에 게시하세요.",
         "UI_TruncService": "처음 {0}개 행을 표시합니다 — 데이터 세트가 Power BI에서 시각적 개체로 전달하는 양보다 큽니다.",
+        "UI_WmTrial": "1개월 무료 평가판: 지금 구매",
         "UI_ZoneRows": "행의 {0}",
         "UI_ZoneValue": "값의 {0}"
     },
@@ -774,6 +784,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_Trimmed": "{0} cortados",
         "UI_TruncDesktop": "Mostrando as primeiras {0} linhas — o Desktop não carrega mais. Publique no serviço para ver a distribuição completa.",
         "UI_TruncService": "Mostrando as primeiras {0} linhas — o conjunto de dados é maior do que o Power BI entrega a um visual.",
+        "UI_WmTrial": "Teste grátis de 1 mês: Comprar agora",
         "UI_ZoneRows": "{0} das linhas",
         "UI_ZoneValue": "{0} do valor"
     }

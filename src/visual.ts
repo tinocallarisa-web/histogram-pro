@@ -2786,6 +2786,7 @@ export class Visual implements IVisual {
         const p = this.pal();
         renderProWatermark(this.watermarkEl, on ? {
             width, height, title: this.t("UI_ProPreview", "Pro preview"), features: this.attemptedPro.map(a => this.featName(a)),
+            cta: this.t("UI_WmTrial", "1-month free trial: Buy now"),
             highContrast: p.isHighContrast ? { foreground: p.foreground?.value ?? "#FFFFFF", background: p.background?.value ?? "#000000" } : null,
         } : null);
     }

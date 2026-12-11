@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Linienstärke Median",
   "Prop_statistics_quartileWidth": "Linienstärke P25/P75",
   "Prop_statistics_normalWidth": "Linienstärke Normalverteilung (Pro)",
-  "Prop_statistics_cumulativeWidth": "Linienstärke kumuliert (Pro)"
+  "Prop_statistics_cumulativeWidth": "Linienstärke kumuliert (Pro)",
+  "UI_WmTrial": "1 Monat kostenlos testen: Jetzt kaufen"
 }

@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Spessore linea mediana",
   "Prop_statistics_quartileWidth": "Spessore linee P25/P75",
   "Prop_statistics_normalWidth": "Spessore curva normale (Pro)",
-  "Prop_statistics_cumulativeWidth": "Spessore linea cumulata (Pro)"
+  "Prop_statistics_cumulativeWidth": "Spessore linea cumulata (Pro)",
+  "UI_WmTrial": "Prova gratuita di 1 mese: Acquista ora"
 }

@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Median line width",
   "Prop_statistics_quartileWidth": "P25/P75 line width",
   "Prop_statistics_normalWidth": "Normal curve width (Pro)",
-  "Prop_statistics_cumulativeWidth": "Cumulative line width (Pro)"
+  "Prop_statistics_cumulativeWidth": "Cumulative line width (Pro)",
+  "UI_WmTrial": "1-month free trial: Buy now"
 }

@@ -185,6 +185,7 @@ async def main():
         wm = await pg.evaluate("() => { const w = document.querySelector('.tcviz-wm'); return w ? { d: getComputedStyle(w).display, t: w.textContent } : null; }")
         old = await pg.evaluate("() => !!document.querySelector('.pro-watermark')")
         check("vista previa sin licencia: marca común con las funciones", wm and wm["d"] == "flex" and "Pro preview" in wm["t"], str(wm))
+        check("marca de agua: dice cómo se consigue (prueba de 1 mes, Buy now)", wm and wm["t"].endswith("1-month free trial: Buy now"), str(wm))
         check("la marca propia antigua ya no existe", not old)
         await pg.close()
         pg = await page(b, "sim_free", dv({"histogram": {"bins": 25}}), view=0, license=True, name="09_lectura_sin_marca")

@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Espessura da linha da mediana",
   "Prop_statistics_quartileWidth": "Espessura das linhas P25/P75",
   "Prop_statistics_normalWidth": "Espessura da curva normal (Pro)",
-  "Prop_statistics_cumulativeWidth": "Espessura da linha acumulada (Pro)"
+  "Prop_statistics_cumulativeWidth": "Espessura da linha acumulada (Pro)",
+  "UI_WmTrial": "Teste grátis de 1 mês: Comprar agora"
 }

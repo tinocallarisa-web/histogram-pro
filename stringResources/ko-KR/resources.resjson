@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "중앙값 선 두께",
   "Prop_statistics_quartileWidth": "P25/P75 선 두께",
   "Prop_statistics_normalWidth": "정규 곡선 두께 (Pro)",
-  "Prop_statistics_cumulativeWidth": "누적선 두께 (Pro)"
+  "Prop_statistics_cumulativeWidth": "누적선 두께 (Pro)",
+  "UI_WmTrial": "1개월 무료 평가판: 지금 구매"
 }

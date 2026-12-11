@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "中位数线粗细",
   "Prop_statistics_quartileWidth": "P25/P75 线粗细",
   "Prop_statistics_normalWidth": "正态曲线粗细 (Pro)",
-  "Prop_statistics_cumulativeWidth": "累计线粗细 (Pro)"
+  "Prop_statistics_cumulativeWidth": "累计线粗细 (Pro)",
+  "UI_WmTrial": "1 个月免费试用：立即购买"
 }

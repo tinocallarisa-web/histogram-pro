@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Grosor de la línea de mediana",
   "Prop_statistics_quartileWidth": "Grosor de las líneas P25/P75",
   "Prop_statistics_normalWidth": "Grosor de la curva normal (Pro)",
-  "Prop_statistics_cumulativeWidth": "Grosor de la línea acumulada (Pro)"
+  "Prop_statistics_cumulativeWidth": "Grosor de la línea acumulada (Pro)",
+  "UI_WmTrial": "Prueba gratis de 1 mes: Comprar ahora"
 }

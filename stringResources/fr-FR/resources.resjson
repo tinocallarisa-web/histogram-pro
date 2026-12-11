@@ -227,5 +227,6 @@
   "Prop_statistics_medianWidth": "Épaisseur de la ligne de médiane",
   "Prop_statistics_quartileWidth": "Épaisseur des lignes P25/P75",
   "Prop_statistics_normalWidth": "Épaisseur de la courbe normale (Pro)",
-  "Prop_statistics_cumulativeWidth": "Épaisseur de la ligne cumulée (Pro)"
+  "Prop_statistics_cumulativeWidth": "Épaisseur de la ligne cumulée (Pro)",
+  "UI_WmTrial": "Essai gratuit d’1 mois : Acheter maintenant"
 }
