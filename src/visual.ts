@@ -2229,7 +2229,7 @@ export class Visual implements IVisual {
                 .attr("pointer-events", "none")
                 .attr("d", d3.line<[number, number]>().x(d => d[0]).y(d => d[1]).curve(d3.curveMonotoneX));
             g.selectAll(".cum-pt").data(pts.slice(1)).enter().append("circle")
-                .attr("cx", d => d[0]).attr("cy", d => d[1]).attr("r", 2.5)
+                .attr("cx", d => d[0]).attr("cy", d => d[1]).attr("r", Math.max(1.5, settings.cumulativeWidth * 1.25))   // 1.7: el punto sigue al grosor (2 → 2,5 como antes)
                 .attr("fill", cumColor).attr("pointer-events", "none");
             g.append("g").attr("transform", `translate(${plotW},0)`)
                 .call(d3.axisRight(yC).ticks(plotH < 160 ? 2 : 4).tickFormat(d => this.pct(Number(d), 0)))
