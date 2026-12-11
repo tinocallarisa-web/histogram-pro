@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Carattere",
   "Obj_background": "Sfondo",
   "Prop_background_color": "Colore (vuoto = stile)",
-  "Prop_background_transparent": "Trasparente (nessuno sfondo)"
+  "Prop_background_transparent": "Trasparente (nessuno sfondo)",
+  "Prop_statistics_meanWidth": "Spessore linea media",
+  "Prop_statistics_medianWidth": "Spessore linea mediana",
+  "Prop_statistics_quartileWidth": "Spessore linee P25/P75",
+  "Prop_statistics_normalWidth": "Spessore curva normale (Pro)",
+  "Prop_statistics_cumulativeWidth": "Spessore linea cumulata (Pro)"
 }

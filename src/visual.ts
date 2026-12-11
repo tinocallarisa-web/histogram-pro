@@ -79,6 +79,7 @@ const BASE_DEFAULTS = {
     ibcsMode: false,
     showNormal: false, normalColor: "#7C4DFF",
     showCumulative: false, cumulativeColor: "#FF9F43",
+    meanWidth: 1.5, medianWidth: 1.5, quartileWidth: 1, normalWidth: 2, cumulativeWidth: 2,
     showStats: true, statsColor: "#B0BEC5",
     showValueLabels: false, vlFontSize: TEXT_DEFAULTS.dataLabel as number, vlFont: "", vlColor: "#E0E6FF", vlShowPercent: false,
     annShow: true, annMax: 5, annFont: "", annSize: TEXT_DEFAULTS.note as number, annColor: "", annBg: "", annLine: "",
@@ -223,6 +224,7 @@ interface Settings {
     ibcsMode: boolean;
     showNormal: boolean; normalColor: string;
     showCumulative: boolean; cumulativeColor: string;
+    meanWidth: number; medianWidth: number; quartileWidth: number; normalWidth: number; cumulativeWidth: number;
     showStats: boolean; statsColor: string;
     showValueLabels: boolean; vlFontSize: number; vlFont: string; vlColor: string; vlShowPercent: boolean;
     annShow: boolean; annMax: number; annFont: string; annSize: number; annColor: string; annBg: string; annLine: string;
@@ -332,6 +334,11 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         normalColor: getColor(obj, "statistics", "normalColor", DEFAULTS.normalColor),
         showCumulative: getValue<boolean>(obj, "statistics", "showCumulative", DEFAULTS.showCumulative),
         cumulativeColor: getColor(obj, "statistics", "cumulativeColor", DEFAULTS.cumulativeColor),
+        meanWidth: Math.max(0.5, Math.min(8, getValue<number>(obj, "statistics", "meanWidth", DEFAULTS.meanWidth))),
+        medianWidth: Math.max(0.5, Math.min(8, getValue<number>(obj, "statistics", "medianWidth", DEFAULTS.medianWidth))),
+        quartileWidth: Math.max(0.5, Math.min(8, getValue<number>(obj, "statistics", "quartileWidth", DEFAULTS.quartileWidth))),
+        normalWidth: Math.max(0.5, Math.min(8, getValue<number>(obj, "statistics", "normalWidth", DEFAULTS.normalWidth))),
+        cumulativeWidth: Math.max(0.5, Math.min(8, getValue<number>(obj, "statistics", "cumulativeWidth", DEFAULTS.cumulativeWidth))),
         showStats: getValue<boolean>(obj, "statistics", "showStats", DEFAULTS.showStats),
         statsColor: getColor(obj, "statistics", "statsColor", DEFAULTS.statsColor),
         showValueLabels: getValue<boolean>(obj, "valueLabels", "show", DEFAULTS.showValueLabels),
@@ -2149,7 +2156,7 @@ export class Visual implements IVisual {
             const mx = xScale(mean);
             const meanDash = ibcs ? IBCS.meanDash : "4,3";  // IBCS: solid; default: dashed
             g.append("line").attr("x1", mx).attr("y1", 0).attr("x2", mx).attr("y2", plotH)
-                .attr("stroke", effectiveMeanColor).attr("stroke-width", ibcs ? 2 : 1.5)
+                .attr("stroke", effectiveMeanColor).attr("stroke-width", ibcs ? settings.meanWidth + 0.5 : settings.meanWidth)
                 .attr("stroke-dasharray", meanDash || null!);
             withHalo(g.append("text").attr("x", mx + 4).attr("y", nextRefY())
                 .attr("fill", effectiveMeanColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize)
@@ -2162,7 +2169,7 @@ export class Visual implements IVisual {
             const mdx = xScale(median);
             const medianDash = ibcs ? IBCS.medianDash : "6,3";
             g.append("line").attr("x1", mdx).attr("y1", 0).attr("x2", mdx).attr("y2", plotH)
-                .attr("stroke", effectiveMedianColor).attr("stroke-width", 1.5)
+                .attr("stroke", effectiveMedianColor).attr("stroke-width", settings.medianWidth)
                 .attr("stroke-dasharray", medianDash);
             withHalo(g.append("text").attr("x", mdx + 4).attr("y", nextRefY())
                 .attr("fill", effectiveMedianColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`M ${formatValue(median, formatStr)}`), effectiveMedianColor);
@@ -2172,7 +2179,7 @@ export class Visual implements IVisual {
         if (settings.showP25 && p25 >= xDomain[0] && p25 <= xDomain[1]) {
             const px25 = xScale(p25);
             g.append("line").attr("x1", px25).attr("y1", 0).attr("x2", px25).attr("y2", plotH)
-                .attr("stroke", effectiveP25Color).attr("stroke-width", 1).attr("stroke-dasharray", "3,4");
+                .attr("stroke", effectiveP25Color).attr("stroke-width", settings.quartileWidth).attr("stroke-dasharray", "3,4");
             withHalo(g.append("text").attr("x", px25 + 4).attr("y", nextRefY())
                 .attr("fill", effectiveP25Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q1 ${formatValue(p25, formatStr)}`), effectiveP25Color);
         }
@@ -2180,7 +2187,7 @@ export class Visual implements IVisual {
         if (settings.showP75 && p75 >= xDomain[0] && p75 <= xDomain[1]) {
             const px75 = xScale(p75);
             g.append("line").attr("x1", px75).attr("y1", 0).attr("x2", px75).attr("y2", plotH)
-                .attr("stroke", effectiveP75Color).attr("stroke-width", 1).attr("stroke-dasharray", "3,4");
+                .attr("stroke", effectiveP75Color).attr("stroke-width", settings.quartileWidth).attr("stroke-dasharray", "3,4");
             withHalo(g.append("text").attr("x", px75 + 4).attr("y", nextRefY())
                 .attr("fill", effectiveP75Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q3 ${formatValue(p75, formatStr)}`), effectiveP75Color);
         }
@@ -2218,7 +2225,7 @@ export class Visual implements IVisual {
                 acc += b.length;
                 pts.push([xScale(b.x1), yC(100 * acc / nFiltered)]);
             }
-            g.append("path").datum(pts).attr("fill", "none").attr("stroke", cumColor).attr("stroke-width", 2)
+            g.append("path").datum(pts).attr("fill", "none").attr("stroke", cumColor).attr("stroke-width", settings.cumulativeWidth)
                 .attr("pointer-events", "none")
                 .attr("d", d3.line<[number, number]>().x(d => d[0]).y(d => d[1]).curve(d3.curveMonotoneX));
             g.selectAll(".cum-pt").data(pts.slice(1)).enter().append("circle")
@@ -2244,7 +2251,7 @@ export class Visual implements IVisual {
                 })
                 .curve(d3.curveBasis);
             const pts = d3.range(xDomain[0], xDomain[1], (xDomain[1] - xDomain[0]) / 200);
-            g.append("path").datum(pts).attr("fill", "none").attr("stroke", isHighContrast ? hcFg : settings.normalColor).attr("stroke-width", 2).attr("d", normalLine);
+            g.append("path").datum(pts).attr("fill", "none").attr("stroke", isHighContrast ? hcFg : settings.normalColor).attr("stroke-width", settings.normalWidth).attr("d", normalLine);
 
             // With a long tail σ is far wider than the clipped axis, and over the visible
             // range the bell is flat: correct, but it reads as a broken line. Say why.
@@ -2315,12 +2322,12 @@ export class Visual implements IVisual {
             const medDash  = ibcs ? "4,3" : "6,3";
 
             const dflt = (v: string, d: string, key: string) => (!v || v === d) ? this.t(key, d) : v;
-            if (settings.showMean)                 items.push({ label: dflt(settings.legendMeanLabel, DEFAULTS.legendMeanLabel, "UI_LegMean"),   color: effectiveMeanColor,   dash: meanDash, w: ibcs ? 2 : 1.5, kind: "hline" });
-            if (settings.showMedian)               items.push({ label: dflt(settings.legendMedianLabel, DEFAULTS.legendMedianLabel, "UI_LegMedian"), color: effectiveMedianColor, dash: medDash,  w: 1.5,            kind: "hline" });
-            if (settings.showP25)                  items.push({ label: settings.legendP25Label    || DEFAULTS.legendP25Label,    color: effectiveP25Color,    dash: "3,4",    w: 1,              kind: "hline" });
-            if (settings.showP75)                  items.push({ label: settings.legendP75Label    || DEFAULTS.legendP75Label,    color: effectiveP75Color,    dash: "3,4",    w: 1,              kind: "hline" });
-            if (showCum) items.push({ label: this.t("UI_LegCum", "Cumulative"), color: isHighContrast ? hcFg : settings.cumulativeColor, dash: "", w: 2, kind: "hline" });
-            if (this.allow("normal curve") && settings.showNormal) items.push({ label: dflt(settings.legendNormalLabel, DEFAULTS.legendNormalLabel, "UI_LegNormal"), color: isHighContrast ? hcFg : settings.normalColor, dash: "",       w: 2,              kind: "hline" });
+            if (settings.showMean)                 items.push({ label: dflt(settings.legendMeanLabel, DEFAULTS.legendMeanLabel, "UI_LegMean"),   color: effectiveMeanColor,   dash: meanDash, w: ibcs ? settings.meanWidth + 0.5 : settings.meanWidth, kind: "hline" });
+            if (settings.showMedian)               items.push({ label: dflt(settings.legendMedianLabel, DEFAULTS.legendMedianLabel, "UI_LegMedian"), color: effectiveMedianColor, dash: medDash,  w: settings.medianWidth,            kind: "hline" });
+            if (settings.showP25)                  items.push({ label: settings.legendP25Label    || DEFAULTS.legendP25Label,    color: effectiveP25Color,    dash: "3,4",    w: settings.quartileWidth,              kind: "hline" });
+            if (settings.showP75)                  items.push({ label: settings.legendP75Label    || DEFAULTS.legendP75Label,    color: effectiveP75Color,    dash: "3,4",    w: settings.quartileWidth,              kind: "hline" });
+            if (showCum) items.push({ label: this.t("UI_LegCum", "Cumulative"), color: isHighContrast ? hcFg : settings.cumulativeColor, dash: "", w: settings.cumulativeWidth, kind: "hline" });
+            if (this.allow("normal curve") && settings.showNormal) items.push({ label: dflt(settings.legendNormalLabel, DEFAULTS.legendNormalLabel, "UI_LegNormal"), color: isHighContrast ? hcFg : settings.normalColor, dash: "",       w: settings.normalWidth,              kind: "hline" });
             if (settings.showBenchmark)            items.push({ label: dflt(settings.benchmarkLabel, DEFAULTS.benchmarkLabel, "UI_Target"),                  color: bmColor,              dash: "",       w: ibcs ? 2.5 : 2, kind: "vline" });
 
             if (items.length > 0) {
@@ -2905,7 +2912,7 @@ export class Visual implements IVisual {
     /** Rangos de los números que viajan: lo que se pega fuera de rango se ignora. */
     private static readonly FORMATO_RANGO: Record<string, [number, number]> = {
         "histogram.barOpacity": [0, 100], "histogram.borderWidth": [0, 10], "histogram.barGap": [0, 30],
-        "axes.fontSize": [5, 40], "axes.titleFontSize": [5, 40], "statistics.labelFontSize": [5, 40], "statistics.statsFontSize": [5, 40],
+        "axes.fontSize": [5, 40], "axes.titleFontSize": [5, 40], "statistics.labelFontSize": [5, 40], "statistics.statsFontSize": [5, 40], "statistics.meanWidth": [0.5, 8], "statistics.medianWidth": [0.5, 8], "statistics.quartileWidth": [0.5, 8], "statistics.normalWidth": [0.5, 8], "statistics.cumulativeWidth": [0.5, 8],
         "rangeBar.fontSize": [5, 40], "annotations.fontSize": [5, 40], "annotations.maxNotes": [0, 12], "stripPlot.dotSize": [1, 6], "stripPlot.opacity": [0, 100], "legend.fontSize": [0, 40], "valueLabels.fontSize": [5, 40], "zones.labelSize": [0, 40],
         "zones.labelBgOpacity": [0, 100], "statistics.statsBgOpacity": [0, 100], "statistics.labelBgOpacity": [0, 100],
         "smallMultiples.columns": [0, 36], "smallMultiples.gap": [0, 60], "smallMultiples.titleFontSize": [5, 40],
@@ -3290,18 +3297,23 @@ export class Visual implements IVisual {
                 card("statistics_card", "Statistics", [
                     tog("showMean",    "Show mean",              "statistics", "showMean",    s.showMean),
                     col("meanColor",   "Mean color",             "statistics", "meanColor",   s.meanColor),
+                    num("meanWidth",   "Mean line width",        "statistics", "meanWidth",   s.meanWidth),
                     tog("showMedian",  "Show median",            "statistics", "showMedian",  s.showMedian),
                     col("medianColor", "Median color",           "statistics", "medianColor", s.medianColor),
+                    num("medianWidth", "Median line width",      "statistics", "medianWidth", s.medianWidth),
                     tog("showP25",     "Show P25 (Q1)",          "statistics", "showP25",     s.showP25),
                     col("p25Color",    "P25 line color",         "statistics", "p25Color",    s.p25Color),
                     tog("showP75",     "Show P75 (Q3)",          "statistics", "showP75",     s.showP75),
                     col("p75Color",    "P75 line color",         "statistics", "p75Color",    s.p75Color),
+                    num("quartileWidth", "P25/P75 line width",   "statistics", "quartileWidth", s.quartileWidth),
                     tog("showIQR",     "Show IQR range",         "statistics", "showIQR",     s.showIQR),
                     col("iqrColor",    "IQR fill color",         "statistics", "iqrColor",    s.iqrColor),
                     tog("showNormal",  lbl("Normal curve"),      "statistics", "showNormal",  s.showNormal),
                     col("normalColor", lbl("Normal color"),      "statistics", "normalColor", s.normalColor),
+                    num("normalWidth", lbl("Normal curve width"), "statistics", "normalWidth", s.normalWidth),
                     tog("showCum",     lbl("Cumulative frequency"), "statistics", "showCumulative", s.showCumulative),
                     col("cumColor",    lbl("Cumulative line color"), "statistics", "cumulativeColor", s.cumulativeColor),
+                    num("cumWidth",    lbl("Cumulative line width"), "statistics", "cumulativeWidth", s.cumulativeWidth),
                     tog("showStats",   lbl("Stats panel"),       "statistics", "showStats",   this.allow("statistics panel") && s.showStats),
                     col("statsColor",  lbl("Stats text color"),  "statistics", "statsColor",  s.statsColor),
                     col("statsBg",     lbl("Stats panel background"), "statistics", "statsBgColor", s.statsBgColor),

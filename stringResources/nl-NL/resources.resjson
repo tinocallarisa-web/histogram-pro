@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Lettertype",
   "Obj_background": "Achtergrond",
   "Prop_background_color": "Kleur (leeg = stijl)",
-  "Prop_background_transparent": "Transparant (geen achtergrond)"
+  "Prop_background_transparent": "Transparant (geen achtergrond)",
+  "Prop_statistics_meanWidth": "Lijndikte gemiddelde",
+  "Prop_statistics_medianWidth": "Lijndikte mediaan",
+  "Prop_statistics_quartileWidth": "Lijndikte P25/P75",
+  "Prop_statistics_normalWidth": "Lijndikte normaalcurve (Pro)",
+  "Prop_statistics_cumulativeWidth": "Lijndikte cumulatief (Pro)"
 }

@@ -627,6 +627,41 @@
               }
             }
           }
+        },
+        "meanWidth": {
+          "displayName": "Mean line width",
+          "displayNameKey": "Prop_statistics_meanWidth",
+          "type": {
+            "numeric": true
+          }
+        },
+        "medianWidth": {
+          "displayName": "Median line width",
+          "displayNameKey": "Prop_statistics_medianWidth",
+          "type": {
+            "numeric": true
+          }
+        },
+        "quartileWidth": {
+          "displayName": "P25/P75 line width",
+          "displayNameKey": "Prop_statistics_quartileWidth",
+          "type": {
+            "numeric": true
+          }
+        },
+        "normalWidth": {
+          "displayName": "Normal curve width (Pro)",
+          "displayNameKey": "Prop_statistics_normalWidth",
+          "type": {
+            "numeric": true
+          }
+        },
+        "cumulativeWidth": {
+          "displayName": "Cumulative line width (Pro)",
+          "displayNameKey": "Prop_statistics_cumulativeWidth",
+          "type": {
+            "numeric": true
+          }
         }
       }
     },

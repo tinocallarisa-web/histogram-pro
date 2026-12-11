@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Police",
   "Obj_background": "Arrière-plan",
   "Prop_background_color": "Couleur (vide = style)",
-  "Prop_background_transparent": "Transparent (sans arrière-plan)"
+  "Prop_background_transparent": "Transparent (sans arrière-plan)",
+  "Prop_statistics_meanWidth": "Épaisseur de la ligne de moyenne",
+  "Prop_statistics_medianWidth": "Épaisseur de la ligne de médiane",
+  "Prop_statistics_quartileWidth": "Épaisseur des lignes P25/P75",
+  "Prop_statistics_normalWidth": "Épaisseur de la courbe normale (Pro)",
+  "Prop_statistics_cumulativeWidth": "Épaisseur de la ligne cumulée (Pro)"
 }

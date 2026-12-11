@@ -1813,5 +1813,60 @@
   "透明 (背景なし)",
   "透明 (无背景)",
   "투명 (배경 없음)"
+ ],
+ "Mean line width": [
+  "Espessura da linha da média",
+  "Épaisseur de la ligne de moyenne",
+  "Linienstärke Mittelwert",
+  "Spessore linea media",
+  "Lijndikte gemiddelde",
+  "Grubość linii średniej",
+  "平均線の太さ",
+  "均值线粗细",
+  "평균선 두께"
+ ],
+ "Median line width": [
+  "Espessura da linha da mediana",
+  "Épaisseur de la ligne de médiane",
+  "Linienstärke Median",
+  "Spessore linea mediana",
+  "Lijndikte mediaan",
+  "Grubość linii mediany",
+  "中央値線の太さ",
+  "中位数线粗细",
+  "중앙값 선 두께"
+ ],
+ "P25/P75 line width": [
+  "Espessura das linhas P25/P75",
+  "Épaisseur des lignes P25/P75",
+  "Linienstärke P25/P75",
+  "Spessore linee P25/P75",
+  "Lijndikte P25/P75",
+  "Grubość linii P25/P75",
+  "P25/P75 線の太さ",
+  "P25/P75 线粗细",
+  "P25/P75 선 두께"
+ ],
+ "Normal curve width (Pro)": [
+  "Espessura da curva normal (Pro)",
+  "Épaisseur de la courbe normale (Pro)",
+  "Linienstärke Normalverteilung (Pro)",
+  "Spessore curva normale (Pro)",
+  "Lijndikte normaalcurve (Pro)",
+  "Grubość krzywej normalnej (Pro)",
+  "正規曲線の太さ (Pro)",
+  "正态曲线粗细 (Pro)",
+  "정규 곡선 두께 (Pro)"
+ ],
+ "Cumulative line width (Pro)": [
+  "Espessura da linha acumulada (Pro)",
+  "Épaisseur de la ligne cumulée (Pro)",
+  "Linienstärke kumuliert (Pro)",
+  "Spessore linea cumulata (Pro)",
+  "Lijndikte cumulatief (Pro)",
+  "Grubość linii skumulowanej (Pro)",
+  "累積線の太さ (Pro)",
+  "累计线粗细 (Pro)",
+  "누적선 두께 (Pro)"
  ]
 }

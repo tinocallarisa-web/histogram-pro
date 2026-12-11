@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Schriftart",
   "Obj_background": "Hintergrund",
   "Prop_background_color": "Farbe (leer = Stil)",
-  "Prop_background_transparent": "Transparent (kein Hintergrund)"
+  "Prop_background_transparent": "Transparent (kein Hintergrund)",
+  "Prop_statistics_meanWidth": "Linienstärke Mittelwert",
+  "Prop_statistics_medianWidth": "Linienstärke Median",
+  "Prop_statistics_quartileWidth": "Linienstärke P25/P75",
+  "Prop_statistics_normalWidth": "Linienstärke Normalverteilung (Pro)",
+  "Prop_statistics_cumulativeWidth": "Linienstärke kumuliert (Pro)"
 }

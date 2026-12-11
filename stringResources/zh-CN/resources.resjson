@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "字体",
   "Obj_background": "背景",
   "Prop_background_color": "颜色 (空 = 样式)",
-  "Prop_background_transparent": "透明 (无背景)"
+  "Prop_background_transparent": "透明 (无背景)",
+  "Prop_statistics_meanWidth": "均值线粗细",
+  "Prop_statistics_medianWidth": "中位数线粗细",
+  "Prop_statistics_quartileWidth": "P25/P75 线粗细",
+  "Prop_statistics_normalWidth": "正态曲线粗细 (Pro)",
+  "Prop_statistics_cumulativeWidth": "累计线粗细 (Pro)"
 }

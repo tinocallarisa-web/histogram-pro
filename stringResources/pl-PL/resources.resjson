@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Czcionka",
   "Obj_background": "Tło",
   "Prop_background_color": "Kolor (pusty = styl)",
-  "Prop_background_transparent": "Przezroczyste (bez tła)"
+  "Prop_background_transparent": "Przezroczyste (bez tła)",
+  "Prop_statistics_meanWidth": "Grubość linii średniej",
+  "Prop_statistics_medianWidth": "Grubość linii mediany",
+  "Prop_statistics_quartileWidth": "Grubość linii P25/P75",
+  "Prop_statistics_normalWidth": "Grubość krzywej normalnej (Pro)",
+  "Prop_statistics_cumulativeWidth": "Grubość linii skumulowanej (Pro)"
 }

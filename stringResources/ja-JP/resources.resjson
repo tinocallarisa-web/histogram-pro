@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "フォント",
   "Obj_background": "背景",
   "Prop_background_color": "色 (空 = スタイル)",
-  "Prop_background_transparent": "透明 (背景なし)"
+  "Prop_background_transparent": "透明 (背景なし)",
+  "Prop_statistics_meanWidth": "平均線の太さ",
+  "Prop_statistics_medianWidth": "中央値線の太さ",
+  "Prop_statistics_quartileWidth": "P25/P75 線の太さ",
+  "Prop_statistics_normalWidth": "正規曲線の太さ (Pro)",
+  "Prop_statistics_cumulativeWidth": "累積線の太さ (Pro)"
 }

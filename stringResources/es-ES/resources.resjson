@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "Fuente",
   "Obj_background": "Fondo",
   "Prop_background_color": "Color (vacío = el del estilo)",
-  "Prop_background_transparent": "Transparente (sin fondo)"
+  "Prop_background_transparent": "Transparente (sin fondo)",
+  "Prop_statistics_meanWidth": "Grosor de la línea de media",
+  "Prop_statistics_medianWidth": "Grosor de la línea de mediana",
+  "Prop_statistics_quartileWidth": "Grosor de las líneas P25/P75",
+  "Prop_statistics_normalWidth": "Grosor de la curva normal (Pro)",
+  "Prop_statistics_cumulativeWidth": "Grosor de la línea acumulada (Pro)"
 }

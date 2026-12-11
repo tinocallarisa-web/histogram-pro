@@ -222,5 +222,10 @@
   "Prop_rangeBar_fontFamily": "글꼴",
   "Obj_background": "배경",
   "Prop_background_color": "색 (비우면 스타일)",
-  "Prop_background_transparent": "투명 (배경 없음)"
+  "Prop_background_transparent": "투명 (배경 없음)",
+  "Prop_statistics_meanWidth": "평균선 두께",
+  "Prop_statistics_medianWidth": "중앙값 선 두께",
+  "Prop_statistics_quartileWidth": "P25/P75 선 두께",
+  "Prop_statistics_normalWidth": "정규 곡선 두께 (Pro)",
+  "Prop_statistics_cumulativeWidth": "누적선 두께 (Pro)"
 }
