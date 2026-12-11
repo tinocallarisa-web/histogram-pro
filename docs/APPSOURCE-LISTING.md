@@ -1,4 +1,4 @@
-# AppSource Listing — Histogram Pro v1.6.0.0
+# AppSource Listing — Histogram Pro v1.7.0.0
 
 Copy ready to paste into Partner Center. **The marketplace description is the
 documentation most people read and the one that goes stale fastest** — update it on every
@@ -18,7 +18,7 @@ Histogram with value zones, small multiples, mean, median and quartiles. No DAX.
 
 ## Long description
 
-*(4423 characters in text; limit 4,700 in text, 5,000 once converted to HTML)*
+*(4448 characters in text; limit 4,700 in text, 5,000 once converted to HTML)*
 
 ```
 Every other visual on the page tells you how much. A histogram tells you how it is spread
@@ -33,14 +33,13 @@ and no quartiles.
 Drop a numeric measure into Values and the row-level field into Detail (rows). That is the
 whole setup.
 
-WHAT'S NEW IN 1.6.0.0
+WHAT'S NEW IN 1.7.0.0
 
-• Dynamic format strings: when every row shares one format (the currency chosen in the
-  report, a calculation group), the axis, tooltip, reference lines, statistics panel and
-  labels use it. Mixed formats fall back to the column's format.
-• Accessibility card: forced high contrast, keyboard focus colour and width, and a minimum
-  text size.
-• The Pro preview watermark is the common TCViz one: centred, never covering the data.
+• Strip plot (Pro): one dot per row under the axis — the gaps, clusters and single extreme
+  values a bar hides.
+• Annotations (Pro): a text measure writes its notes beside the bars that hold those rows.
+• Font and size for every text, line widths, and copy or paste format.
+• In small tiles the chart shrinks as a whole and labels never overlap.
 
 WHAT YOU GET
 
@@ -71,19 +70,19 @@ READ THE CONCENTRATION, NOT JUST THE SHAPE (PRO)
 • Cumulative frequency line on its own 0–100% axis
 • Bin count from 2 to 100, outlier trimming, normal curve, statistics panel (n, mean,
   median, standard deviation, min, max), value labels, bar colour with Conditional
-  formatting (fx)
+  formatting (fx), strip plot and annotations
 
 FREE AND PRO
 
 The free tier is the histogram itself, over your whole dataset, with no watermark and no
 row limit of ours: ten bins, mean and median, quartiles and IQR, the benchmark, the
-legend, the range bar, the report's theme and the Classic style, on-object formatting,
-cross-filtering, bookmarks, drilldown, IBCS mode, keyboard and high contrast.
+legend, the range bar, the report's theme and the Classic style, fonts and line widths,
+on-object formatting, copy or paste format, cross-filtering, bookmarks, drilldown, IBCS mode, keyboard and high contrast.
 
 Turn on a Pro feature while editing and it is drawn working on your own data, under a
 "Pro preview" watermark that names it. Every paid setting says (Pro) in the format pane
-and is never hidden. To see Pro in a published report, each reader needs a licence;
-without one, they see the free chart.
+and is never hidden. Buy now starts a 1-month free trial. To see Pro in a published
+report, each reader needs a licence; without one, they see the free chart.
 
 ACCESSIBILITY
 
@@ -109,18 +108,50 @@ Support: support@tcviz.com
 
 ---
 
-## What's new — v1.6.0.0
+## What's new — v1.7.0.0
 
 ```
-• Dynamic format strings: when every row shares one format string (the currency chosen in
-  the report, a calculation group), the axis, the tooltip, the mean, median and quartile
-  lines, the statistics panel and the labels use it. When the rows mix formats, the
-  column's format is used. Tooltip measures follow the same rule.
-• New Accessibility card (free): high contrast Automatic or On (black on white, also
-  without the Windows theme), keyboard focus colour and width, and a minimum text size
-  for axis, labels, legend, statistics panel, zone labels and panel titles.
-• The Pro preview watermark is now the common TCViz watermark: "Pro preview" and the Pro
-  features in use, centred, never covering the data. Only while editing without a licence.
+• Strip plot (Pro): one dot per row in a band under the axis, so the gaps, clusters and
+  single extreme values a bar hides are visible. Dims with the range and the selection.
+• Annotations (Pro): a text measure in the new Annotation field writes its notes beside
+  the bars that hold those rows, clear of the bars, and in their tooltip.
+• A font and a size, in points, for every text; line widths for mean, median, quartiles,
+  normal curve and cumulative line; a Background card for the whole visual.
+• Copy or paste format: give another Histogram Pro the same look in a few clicks.
+• Small tiles: the chart shrinks as a whole; line labels share a row and value labels
+  never overlap.
+• Fixes: selections that could freeze Desktop are capped at 1,000 rows with a notice; the
+  context menu of a bar with several rows no longer carries only its first row.
+```
+
+---
+
+## Plan description (Partner Center → plan histogram-pro → Plan listing)
+
+*(Rule of 11-12-2026: what Pro adds, then how to buy, then the licensing page. No price.)*
+
+```
+Histogram Pro, Pro plan: everything in the free visual, plus the analytical controls.
+
+WHAT PRO ADDS
+• Bin count from 2 to 100 and outlier trimming
+• Value zones with the share of rows and of value in each
+• Small multiples on shared bins and a shared scale
+• Cumulative frequency line, normal curve, statistics panel and value labels
+• Strip plot of every row and annotations from a text measure
+• Six style templates, range shortcuts, bar colour with conditional formatting (fx)
+
+HOW TO GET IT
+• "Buy now" starts a 1-month free trial. "Install free" installs the free visual only.
+• Microsoft asks for a card even for the free month, and the plan renews on its own
+  unless you turn off recurring billing.
+• The card must be from the same country as your Microsoft 365 tenant. If checkout says
+  "Billing Country Mismatch", change the country with the globe icon on AppSource.
+• Buy with the same work account you use to open Power BI.
+• Every person who should see the Pro features in a report needs a licence; without
+  one, a reader sees the free chart.
+
+Licensing, step by step: https://tcviz.com/licensing.html
 ```
 
 ---
@@ -165,11 +196,12 @@ comes from Partner Center, so correcting it in `pbiviz.json` alone changes nothi
 - [ ] "What's new" pasted
 - [ ] Support, privacy and terms URLs checked with a real request, not assumed
 - [ ] Certification notes pasted from `CERTIFICATION-NOTES-SHORT.txt`
-- [ ] Version 1.6.0.0 is above the published 1.5.0.0
-- [ ] Offer images, five in this order: `assets/infographic.png`, `infographic-pro.png`,
-      `Screenshot_1.png` (value zones, benchmark, statistics), `Screenshot_2.png` (three sizes),
-      `Screenshot_3.png` (six collection styles, Pro). 1366×768, generated by
-      `tools/gen_infographic.py` from simulator captures (Begudes Nord sample data, fictitious).
-      Remove every older image in Partner Center (including the old fourth screenshot with the
-      Desktop ribbon and the signed-in user's name)
+- [ ] Version 1.7.0.0 is above the published 1.6.0.0
+- [ ] Plan description pasted from "Plan description" below (plan → Plan listing)
+- [ ] Offer images, as in StackedColumn: `assets/infographic.png`, `infographic-pro.png`, then
+      `Screenshot_1.png` (zones, benchmark, statistics, strip and a note), `Screenshot_2.png`
+      (three sizes), `Screenshot_3.png` (three collection styles, the six named, Pro),
+      `Screenshot_4.png` (strip plot and annotations, Pro), `Screenshot_5.png` (two channels,
+      Pro). 1366×768, generated by `tools/gen_infographic.py` from simulator captures
+      (Begudes Nord sample data, fictitious). Remove every older image in Partner Center.
 - [ ] Sample `.pbix` includes a Tips & Hints page, updated for this version

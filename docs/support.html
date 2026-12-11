@@ -176,16 +176,16 @@
 
 <div class="wrap">
 
-  <div class="verpill">Visual v1.6.0.0 &nbsp;·&nbsp; docs updated Nov 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
+  <div class="verpill">Visual v1.7.0.0 &nbsp;·&nbsp; docs updated Dec 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
 
   <p class="lead">Supported Power BI features: <strong>small multiples</strong> · <strong>conditional formatting (fx)</strong>
   on bar colour · drilldown on a hierarchy in Detail · cross-filtering by the whole bar, <strong>Ctrl+click
   multi-select</strong> and <strong>highlighting</strong> · <strong>bookmarks</strong> (the selected bars are restored and
   shown) · standard and <strong>report page tooltips</strong> · context menu · keyboard navigation with ARIA labels ·
   high contrast, forced or automatic · <strong>dynamic format strings</strong> · <strong>localization</strong> (12 languages) ·
-  IBCS mode · data streaming past 30,000 rows. Analysis: mean, median, quartiles and IQR, a benchmark line,
+  IBCS mode · data streaming past 30,000 rows · copy or paste format · a font and a size for every text. Analysis: mean, median, quartiles and IQR, a benchmark line,
   <strong>value zones</strong> with the share of rows and of value in each, a <strong>cumulative frequency</strong>
-  line, a normal curve and a statistics panel.</p>
+  line, a normal curve, a statistics panel, <strong>annotations</strong> and a <strong>strip plot</strong> of every row.</p>
 
   <!-- Video -->
   <div class="video-wrap">
@@ -194,17 +194,19 @@
   </div>
 
   <!-- What's new -->
-  <h2 id="whats-new">What's new in 1.6.0.0</h2>
+  <h2 id="whats-new">What's new in 1.7.0.0</h2>
   <div class="card">
     <ul>
-      <li><strong>Dynamic format strings.</strong> When every row of the measure carries the same format string — the currency chosen in
-      the report, a calculation group — the axis, the bin ranges in the tooltip, the mean, median and quartile lines, the statistics panel
-      and the labels use it. When the rows carry different strings, the column's format is used. Measures in Tooltips follow the same rule.</li>
-      <li><strong>Accessibility card</strong> (last card of the format pane, free): high contrast <em>Automatic</em> or <em>On</em>, the colour
-      and width of the keyboard focus, and a minimum text size. See <a href="#accessibility" style="color:var(--acc);">Accessibility</a>.</li>
-      <li><strong>Pro preview watermark.</strong> The common TCViz watermark: "Pro preview" and the Pro features in use, centred, never
-      covering the data. Only while editing without a licence.</li>
-          <li><strong>Statistics panel in small tiles (Pro).</strong> It no longer covers the bars: in a short tile it shows n, &mu; and M, and in a very small one it is not drawn &mdash; the tooltip of each bar still gives the figures.</li>
+      <li><strong>Annotations (Pro).</strong> A new <em>Annotation</em> field takes a text measure: on the rows that have a value, the note
+      is written beside the bar that holds them, clear of the bars, with a leader line. See <a href="#annotations" style="color:var(--acc);">Annotations</a>.</li>
+      <li><strong>Strip plot (Pro).</strong> One dot per row under the axis: the gaps, clusters and single extreme values a bar hides.</li>
+      <li><strong>A font and a size for every text</strong>, in points like the native visuals: axis labels and titles, line labels, the range bar,
+      zone and value labels, legend, panel titles, statistics panel and annotations. A size typed in an earlier version keeps its number and looks about a third larger.</li>
+      <li><strong>Line width</strong> for the mean, median, P25/P75, normal curve (Pro) and cumulative line (Pro).</li>
+      <li><strong>Background card.</strong> A colour for the whole visual, or <em>Transparent</em>. With small multiples the panels keep their own background.</li>
+      <li><strong>Copy or paste format</strong>, to give another Histogram Pro the same look.</li>
+      <li><strong>Small tiles.</strong> The chart shrinks as a whole instead of losing the plot to the axes; line labels share a row and value labels never overlap.</li>
+      <li><strong>Fixes.</strong> Row-by-row selections are capped at 1,000 rows so Desktop does not freeze; the exact filter and the row selection are never active together; the context menu of a bar with several rows no longer carries only its first row.</li>
     </ul>
     <p>Full history in the <a href="changelog.html" style="color:var(--acc);">changelog</a>.</p>
   </div>
@@ -279,6 +281,18 @@
     <p>n, mean (μ), median (M), standard deviation (σ), min and max in the top-right corner. When rows are trimmed, n says how
     many. The panel hides itself when the plot is narrower than about 260&nbsp;px, so it never covers the bars.</p>
 
+    <h3 id="strip">Strip plot <span class="badge badge-pro">Pro</span></h3>
+    <p>A band under the axis with one dot per row, at its value, spread up and down so they do not hide each other. Where the bars say
+    "how many", the strip shows which: a gap inside a bar, a cluster at one end of it, a single row far out in the clipped tail. Above
+    5,000 rows, evenly spaced rows of the sorted data are drawn, so the band keeps its shape without slowing the report. The dots dim
+    with the range bar, the selection and highlighting from other visuals, as the bars do.</p>
+
+    <h3 id="annotations">Annotations <span class="badge badge-pro">Pro</span></h3>
+    <p>Put a text measure in <code>Annotation</code> — a comment column, or a measure such as <code>IF([Days] &gt; 30, "Supplier strike")</code>.
+    Every row with a value adds its note to the bar that holds it. A bar shows its first note, with <em>(+N)</em> when it holds more, placed
+    where it covers neither bars nor other text, with a line and a dot to the bar. Notes are written from left to right up to
+    <em>Annotations → Notes written on the chart (max)</em> (0 to 12, default 5); the bars beyond that show their note in the tooltip. Long notes are cut at three lines.</p>
+
     <h3>Small multiples <span class="badge badge-pro">Pro</span></h3>
     <p>Every panel shares the same bins and the same vertical scale, so a taller bar is really more rows. Mean, median, quartiles,
     zones and the statistics panel are computed per panel, over that panel's rows. Panels are sorted by the value of the
@@ -292,6 +306,7 @@
     <tr><td><strong>Values</strong></td><td>One numeric field</td><td>The number to distribute. Required. Its format string from the model (currency, percent, decimals) is used on the axis, the labels, the tooltip and the statistics panel. With a dynamic format string, the string shared by all the rows is used; if the rows carry different strings, the column's format.</td></tr>
     <tr><td><strong>Detail (rows)</strong></td><td>One or more grouping fields</td><td>What one row is. The histogram counts one row per value of this field. With a hierarchy here, the drill-up / drill-down buttons in the visual header work as in any native chart.</td></tr>
     <tr><td><strong>Small multiples</strong> <span class="badge badge-pro">Pro</span></td><td>One grouping field</td><td>One histogram per value, on shared bins and a shared vertical scale.</td></tr>
+    <tr><td><strong>Annotation</strong> <span class="badge badge-pro">Pro</span></td><td>One text measure</td><td>A note for the rows that have a value; blank for the rest. Written beside the bar that holds them and in its tooltip.</td></tr>
     <tr><td><strong>Tooltips</strong></td><td>Measures</td><td>Extra measures shown when you hover a bar, as the average over the rows in that bin, each in its own format (dynamic formats follow the same rule as Values). Report page tooltips are supported too.</td></tr>
   </table>
 
@@ -302,12 +317,17 @@
   <p>You can also format on the canvas: with on-object formatting on, click the bars, an axis, the legend, the statistics panel,
   the zone labels, the range bar or a panel title. In that mode a click chooses what to format and does not filter.</p>
 
+  <p>Text sizes are in <strong>points</strong>, like the native visuals. Every text has a <em>Font</em> next to its size; an empty font
+  follows the style. Below 760 × 440 px the whole chart is scaled down (to 60 % at most) rather than squeezed, and no text is drawn below
+  <em>Accessibility → Minimum text size</em>.</p>
+
   <div class="card">
     <h3>Style template</h3>
     <table>
       <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
       <tr><td>Template</td><td>Report theme</td><td><strong>Report theme</strong> takes its colours from the report's theme. <strong>Classic</strong> is the look of versions before 1.5. Both are free. <strong>Boardroom</strong>, <strong>Ledger</strong>, <strong>Editorial</strong>, <strong>Signal</strong>, <strong>Aurora</strong> and <strong>Terrace</strong> are Pro. A colour you set yourself always wins over the template.</td></tr>
       <tr><td>Setup guide</td><td>On for a new visual</td><td>Brings the guide back.</td></tr>
+      <tr><td>Copy or paste format</td><td>Off</td><td>Opens a panel inside the visual, while editing, with its formatting as text. Copy it, open the same panel in another Histogram Pro — in this report or another — paste and apply. Colours, fonts, sizes, line widths and switches travel; texts, fx rules, bins, trims, cut points, the benchmark value and the accessibility settings stay. No network, no files.</td></tr>
     </table>
   </div>
 
@@ -330,6 +350,7 @@
       <tr><td>Shortcuts and summary <span class="badge badge-pro">Pro</span></td><td>On</td><td>Q1 to Q4, No outliers and Top 10%, and what the range holds.</td></tr>
       <tr><td>Range color</td><td>From the template</td><td>The selected stretch and its handles.</td></tr>
       <tr><td>Bars inside / outside the range <span class="badge badge-pro">Pro</span></td><td>Empty</td><td>Empty: the bars keep their colour, and those outside dim.</td></tr>
+      <tr><td>Font size, Font</td><td>9 pt</td><td>The minimum and maximum boxes, the shortcuts and the summary. The bar grows with its text.</td></tr>
     </table>
   </div>
 
@@ -338,8 +359,9 @@
     <table>
       <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
       <tr><td>Axis text color, Grid color</td><td>Grey</td><td>Axis labels and gridlines.</td></tr>
-      <tr><td>Font size</td><td>10</td><td>Axis labels. Fewer X labels are drawn on narrow plots so they never overlap.</td></tr>
+      <tr><td>Font size, Font</td><td>9 pt</td><td>Axis labels. Fewer X labels are drawn on narrow plots so they never overlap.</td></tr>
       <tr><td>Show X label / Show Y label</td><td>On</td><td>Axis titles.</td></tr>
+      <tr><td>Title font size, Title font</td><td>10 pt</td><td>The axis titles. The notes at the bottom of the chart follow them.</td></tr>
     </table>
   </div>
 
@@ -348,13 +370,19 @@
     <table>
       <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
       <tr><td>Show mean line, Show median line</td><td>On</td><td>Vertical reference lines, each with its own colour.</td></tr>
+      <tr><td>Mean line width, Median line width</td><td>1.5</td><td>0.5 to 8.</td></tr>
       <tr><td>Show P25 line, Show P75 line</td><td>Off</td><td>First and third quartiles.</td></tr>
+      <tr><td>P25/P75 line width</td><td>1</td><td>Both quartile lines, 0.5 to 8.</td></tr>
+      <tr><td>Line label font size, Line label font</td><td>9 pt</td><td>The labels of the mean, median, quartile, benchmark and normal-curve lines. They share a row when they do not touch.</td></tr>
       <tr><td>Show IQR range</td><td>Off</td><td>Shades the band between P25 and P75.</td></tr>
       <tr><td>Label background, Label background opacity %</td><td>From the template · 85</td><td>The box behind line labels and zone labels, so they stay readable over bars.</td></tr>
       <tr><td>Normal curve <span class="badge badge-pro">Pro</span></td><td>Off</td><td>Bell curve with the data's mean and σ.</td></tr>
+      <tr><td>Normal curve width <span class="badge badge-pro">Pro</span></td><td>2</td><td>0.5 to 8.</td></tr>
       <tr><td>Cumulative frequency <span class="badge badge-pro">Pro</span></td><td>Off</td><td>0–100% line on its own right axis.</td></tr>
+      <tr><td>Cumulative line width <span class="badge badge-pro">Pro</span></td><td>2</td><td>0.5 to 8. Its dots follow the width.</td></tr>
       <tr><td>Stats panel <span class="badge badge-pro">Pro</span></td><td>On</td><td>n, μ, M, σ, min, max.</td></tr>
       <tr><td>Stats text color, Stats panel background, Stats panel opacity % <span class="badge badge-pro">Pro</span></td><td>From the template · 90</td><td>Panel styling.</td></tr>
+      <tr><td>Stats panel font size, Stats panel font <span class="badge badge-pro">Pro</span></td><td>9 pt · Consolas</td><td>The panel is as wide as its text. In a short tile it shows n, μ and M only; in a very small one it is not drawn.</td></tr>
     </table>
   </div>
 
@@ -367,7 +395,7 @@
       <tr><td>Low / Middle / High zone color</td><td>From the template</td><td>Zone shading.</td></tr>
       <tr><td>Label background, opacity</td><td>From Statistics · 75</td><td>Behind the zone labels.</td></tr>
       <tr><td>Label text color</td><td>Empty</td><td>Empty: the zone colour, or black or white when that cannot be read.</td></tr>
-      <tr><td>Label font size</td><td>0</td><td>0 is automatic.</td></tr>
+      <tr><td>Label font size (0 = automatic), Font</td><td>0</td><td>0: automatic, from the axis size.</td></tr>
       <tr><td>Show zone labels</td><td>On</td><td>Labels in front of the bars, shortened automatically when a zone is narrow.</td></tr>
       <tr><td>Show share of total value</td><td>On</td><td>Adds "· N% of value" to each label. Turn it off for measures where a sum means nothing (scores, durations).</td></tr>
     </table>
@@ -386,7 +414,7 @@
     <h3>Value labels <span class="badge badge-pro">Pro</span></h3>
     <table>
       <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-      <tr><td>Show, Font size, Color</td><td>Off · 9</td><td>The count above each bar — short bars included.</td></tr>
+      <tr><td>Show, Font size, Font, Color</td><td>Off · 9 pt</td><td>The count above each bar — short bars included. When two labels would overlap on narrow bars, the taller bar keeps its label; every value is still in the tooltip.</td></tr>
       <tr><td>Show percent</td><td>Off</td><td>Shows the bar's share of all rows instead of the count.</td></tr>
     </table>
   </div>
@@ -396,10 +424,41 @@
     <table>
       <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
       <tr><td>Columns</td><td>0 (automatic)</td><td>0 picks a grid that fits the visual's shape; any other number fixes the columns.</td></tr>
-      <tr><td>Title size, Title color, Bold title</td><td>12 · from the template · on</td><td>Panel titles.</td></tr>
+      <tr><td>Title size, Title font, Title color, Bold title</td><td>10 pt · style · from the template · on</td><td>Panel titles.</td></tr>
       <tr><td>Title alignment</td><td>Left</td><td>Left or center.</td></tr>
       <tr><td>Space between panels</td><td>14</td><td>In pixels.</td></tr>
-      <tr><td>Panel background, Panel border, Panel border color</td><td>Empty · off · light grey</td><td>The border is the line that separates the panels.</td></tr>
+      <tr><td>Panel background, Panel border, Panel border color</td><td>Empty · off · light grey</td><td>Empty background: the style's. The border is the line that separates the panels.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Annotations <span class="badge badge-pro">Pro</span></h3>
+    <table>
+      <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+      <tr><td>Show annotations</td><td>On</td><td>Writes the notes of the <em>Annotation</em> field on the chart. Off, they are shown in the tooltip of their bar only.</td></tr>
+      <tr><td>Notes written on the chart (max)</td><td>5</td><td>0 to 12, from left to right. The other bars show their note in the tooltip.</td></tr>
+      <tr><td>Font, Font size</td><td>Style · 8 pt</td><td>Note text.</td></tr>
+      <tr><td>Text color, Note background, Note line color</td><td>Axis colour · label background · axis colour</td><td>The note box and the line to its bar.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Strip plot <span class="badge badge-pro">Pro</span></h3>
+    <table>
+      <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+      <tr><td>Show strip plot</td><td>Off</td><td>One dot per row in a band under the axis.</td></tr>
+      <tr><td>Dot size</td><td>2.5</td><td>1 to 6.</td></tr>
+      <tr><td>Dot color</td><td>The bar colour</td><td></td></tr>
+      <tr><td>Opacity % (0 = automatic)</td><td>0</td><td>Automatic gets lighter as there are more rows.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Background</h3>
+    <table>
+      <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+      <tr><td>Color (empty = style)</td><td>Empty</td><td>The background of the whole visual. Empty: the style's. With small multiples and no colour, the style's background goes on each panel and the visual is transparent.</td></tr>
+      <tr><td>Transparent (no background)</td><td>Off</td><td>No background, whatever the style.</td></tr>
     </table>
   </div>
 
@@ -410,7 +469,7 @@
       <tr><td>Show legend</td><td>Off</td><td>Lists the active reference lines and curves: mean, median, quartiles, cumulative, normal and benchmark.</td></tr>
       <tr><td>Position: bottom</td><td>Off</td><td>Moves the legend below the chart (below the grid with small multiples).</td></tr>
       <tr><td>Mean / Median / P25 / P75 / Normal label</td><td>—</td><td>Rename the legend entries, e.g. "Average deal".</td></tr>
-      <tr><td>Font size, Font color</td><td>9 · grey</td><td>Legend text.</td></tr>
+      <tr><td>Font size, Font, Font color</td><td>9 pt · style · grey</td><td>Legend text. Each line is drawn at its own width.</td></tr>
     </table>
   </div>
 
@@ -427,7 +486,7 @@
       <tr><td>High contrast</td><td>Automatic</td><td><strong>Automatic</strong> follows the Windows contrast theme. <strong>On</strong> draws the chart black on white even when Windows has no contrast theme on.</td></tr>
       <tr><td>Focus color</td><td>Blue</td><td>The outline around the bar that has the keyboard focus. Under a contrast theme the theme's colour is used.</td></tr>
       <tr><td>Focus width</td><td>2</td><td>Width of that outline, 1 to 6 px.</td></tr>
-      <tr><td>Minimum text size</td><td>6</td><td>6 to 24. Axis, labels, legend, statistics panel, zone labels, small-multiple titles and the visual's own small texts are never drawn smaller, whatever their own size setting.</td></tr>
+      <tr><td>Minimum text size</td><td>7 pt</td><td>5 to 24 pt. No text the visual draws — axis, labels, legend, statistics panel, zone labels, annotations, small-multiple titles, notes — is shown smaller, whatever its own size and however small the tile.</td></tr>
     </table>
   </div>
 
@@ -443,7 +502,7 @@
     cross-filter at once. It needs a field in <code>Detail (rows)</code> and is not shown while that field holds a hierarchy with a level below, or on a very small visual.
     With small multiples there is one bar under the whole grid, which filters across every panel; it is left out when the panels would
     be too short to read.</p>
-    <p>With a hierarchy in Detail, the bar is selected through Power BI's selection, so the page can drill. Above 10,000 rows in a bar, the visual declines and says so rather than select part of it.</p>
+    <p>With a hierarchy in Detail, the bar is selected through Power BI's selection, so the page can drill. That selection carries one identity per row, which Power BI Desktop handles slowly: above 1,000 rows in a bar, the visual declines and says so rather than select part of it. The same applies to models whose Detail field gives no table and column to filter. The exact filter and the row selection are never active at the same time.</p>
     <h3>Ctrl+click</h3>
     <p>Adds bars to the selection (or takes one out). Within small multiples, Ctrl+click adds bars of the same panel; a click in another
     panel starts a new selection.</p>
@@ -452,6 +511,8 @@
     a bookmark button to try it while editing.</p>
     <h3>Drilldown</h3>
     <p>With a hierarchy in Detail (rows), the visual uses Power BI's selection so drill-down on a bar works as in a native chart.</p>
+    <h3>Context menu</h3>
+    <p>Right-click a bar, or press Shift+F10 on it. A bar that holds a single row opens the menu for that row; a bar with several rows opens it without a row, so drill-through and similar actions are not applied to one row chosen at random.</p>
     <h3>Highlighting from other visuals</h3>
     <p>When another visual highlights a subset, the part of each bar that belongs to it is drawn solid over the dimmed total.</p>
   </div>
@@ -468,7 +529,7 @@
       treatment without the Windows theme — for a projector, a printout or a reader who needs it on one report.</li>
       <li><strong>Focus:</strong> the bar that holds the keyboard focus gets an outline; its colour and width are set in
       <em>Accessibility → Focus color / Focus width</em>.</li>
-      <li><strong>Minimum text size:</strong> <em>Accessibility → Minimum text size</em> (default 6) is a floor for every text the visual draws —
+      <li><strong>Minimum text size:</strong> <em>Accessibility → Minimum text size</em> (default 7 pt) is a floor for every text the visual draws —
       axis, labels, legend, statistics panel, zone labels, small-multiple titles and its own notes.</li>
       <li><strong>Language:</strong> the format pane and every label on the chart follow Power BI's language, in 12: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Dutch, Polish, Japanese, Chinese (Simplified) and Korean.</li>
     </ul>
@@ -482,6 +543,8 @@
     <tr><td>Rows in Desktop</td><td>The first 30,000 — Desktop cannot stream segments. The chart says so; publish to the Service for the full distribution.</td></tr>
     <tr><td>Bins</td><td>10 in Free, 2 to 100 in Pro.</td></tr>
     <tr><td>One click</td><td>Up to <strong>10,000 distinct values</strong> filtered at once. A bar holding more is not filtered partially: the visual says so, and more bins (Pro) put fewer rows in each bar.</td></tr>
+    <tr><td>One click with a hierarchy in Detail, or without a filterable column</td><td>Up to <strong>1,000 rows</strong>, selected through Power BI's selection. Above that the visual says so.</td></tr>
+    <tr><td>Strip plot</td><td>Up to 5,000 dots; above that, evenly spaced rows of the sorted data.</td></tr>
   </table>
 
   <!-- Free vs Pro -->
@@ -494,6 +557,7 @@
     <tr><td>Legend, axes, IBCS mode, high contrast, keyboard, cross-filtering, bookmarks</td><td>✓</td><td>✓</td></tr>
     <tr><td>Range bar: drag, type or keyboard</td><td>✓</td><td>✓</td></tr>
     <tr><td>Report theme and Classic styles, on-object formatting, setup guide</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Font and size of every free text, line widths of mean, median and quartiles, background, copy or paste format</td><td>✓</td><td>✓</td></tr>
     <tr><td>Number of bins</td><td>10</td><td>2–100</td></tr>
     <tr><td>Six more styles: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace</td><td>—</td><td>✓</td></tr>
     <tr><td>Range shortcuts and summary, colours inside and outside the range</td><td>—</td><td>✓</td></tr>
@@ -502,12 +566,14 @@
     <tr><td>Small multiples</td><td>—</td><td>✓</td></tr>
     <tr><td>Cumulative frequency line</td><td>—</td><td>✓</td></tr>
     <tr><td>Normal curve, statistics panel, value labels</td><td>—</td><td>✓</td></tr>
+    <tr><td>Annotations</td><td>—</td><td>✓</td></tr>
+    <tr><td>Strip plot</td><td>—</td><td>✓</td></tr>
     <tr><td>Bar colour, fx rules, opacity, border, gap</td><td>—</td><td>✓</td></tr>
   </table>
   <div class="card">
     <h3>Pro preview</h3>
     <p>Turn on a Pro feature while editing without a licence and it is drawn working, on your own data, under a "Pro preview" watermark that
-    names it — the common TCViz watermark, centred and never covering the data — together with Power BI's own notification and its link to the licence. In reading view and published reports the free chart is shown, with no watermark; if Pro settings are stored, Power BI may show its own licence notice to a reader without a licence. Publish to Web, embed and export show no prompt.</p>
+    names it and says how to get it (<em>"1-month free trial: Buy now"</em>) — the common TCViz watermark, centred and never covering the data — together with Power BI's own notification and its link to the licence. In reading view and published reports the free chart is shown, with no watermark; if Pro settings are stored, Power BI may show its own licence notice to a reader without a licence. Publish to Web, embed and export show no prompt.</p>
     <div class="cta">
       <a class="btn btn-primary" href="https://appsource.microsoft.com/en-us/product/power-bi-visuals/tino_callarisa.histogram-pro-tcviz" target="_blank">Get Pro on AppSource</a>
     </div>
@@ -519,6 +585,31 @@
   <details>
     <summary>The visual shows "Add a numeric field to get started"</summary>
     <div class="faq-body"><p>Put a numeric field in <strong>Values</strong>. The chart needs at least two rows, so also put the row identifier in <strong>Detail (rows)</strong>.</p></div>
+  </details>
+
+  <details>
+    <summary>After updating to 1.7 my texts look bigger</summary>
+    <div class="faq-body"><p>Text sizes are now in points, like the native visuals. A size you typed in an earlier version keeps its number, and a
+    number in points is about a third larger than the same number in pixels. Lower it in the format pane — 9 pt is the new default for axis, labels and legend.</p></div>
+  </details>
+
+  <details>
+    <summary>Some value labels are missing</summary>
+    <div class="faq-body"><p>When bars are narrow, two labels would overlap. The visual keeps the label of the taller bar and leaves the other out;
+    hover the bar for its value. A smaller <em>Value labels → Font size</em>, fewer bins or a wider visual bring them back.</p></div>
+  </details>
+
+  <details>
+    <summary>How do I write a note on a bar?</summary>
+    <div class="faq-body"><p>With Pro, put a text measure in <strong>Annotation</strong>: each row with a value adds its note to the bar that holds it.
+    A note on a single date or order is enough. If the note does not appear on the chart, it is in the bar's tooltip: raise
+    <em>Annotations → Notes written on the chart (max)</em>, or make the visual larger.</p></div>
+  </details>
+
+  <details>
+    <summary>Clicking a bar shows "more than 1,000"</summary>
+    <div class="faq-body"><p>With a hierarchy in Detail (rows), or a Detail field the visual cannot filter by column, a click selects row by row, and
+    above 1,000 rows Power BI Desktop slows down. Use more bins so each bar holds fewer rows, drill down one level first, or put a plain column in Detail.</p></div>
   </details>
 
   <details>
@@ -619,7 +710,7 @@
       <h3>Need help?</h3>
       <p>For bug reports, feature requests, and licensing questions:<br>
       <a href="mailto:support@tcviz.com">support@tcviz.com</a><br>
-      Every message is read and answered by a person.</p>
+      Support is human: a person reads and replies to every message.</p>
     </div>
   </div>
 

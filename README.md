@@ -66,6 +66,7 @@ bands, test and survey scores, manufacturing tolerances, claim amounts.
 | **Values** | Measure | The numeric field to distribute. Required. |
 | **Detail (rows)** | Grouping | Required category giving row-level detail. Adding a hierarchy here enables Power BI's drill-up / drill-down controls. |
 | **Small multiples** (Pro) | Grouping | One histogram per value, on shared bins and a shared vertical scale. |
+| **Annotation** (Pro) | Measure | A text measure: a note for the rows that have a value, written beside the bar that holds them. |
 | **Tooltips** | Measure | Optional extra measures shown on hover, displayed as averages. |
 
 ---
@@ -107,10 +108,18 @@ not normal" rather than "normal".
 **Statistics panel** — n, mean, median, standard deviation, min and max in the corner of
 the visual, so an analytical page does not need a row of cards repeating them.
 
-**Formatting** — bar colour, opacity, border and gap; axis and grid styling; value
-labels; backgrounds for the statistics panel and the labels; legend font, colour and
-position; bar colouring by benchmark; and an **IBCS mode** for teams standardised on
-that notation.
+**Strip plot** (Pro) — one dot per row in a band under the axis, so the gaps, clusters
+and single extreme values a bar hides are visible.
+
+**Annotations** (Pro) — a text measure in *Annotation* writes its notes beside the bars
+that hold those rows ("Supplier strike", "New warehouse"), placed clear of the bars.
+
+**Formatting** — a font and a size in points for every text; bar colour, opacity, border
+and gap; line widths; axis and grid styling; value labels; backgrounds for the visual,
+the panels, the statistics panel and the labels; legend position; bar colouring by
+benchmark; **copy or paste format** from one Histogram Pro to another; and an **IBCS
+mode** for teams standardised on that notation. In small tiles the chart shrinks as a
+whole instead of losing the plot to the axes.
 
 ![Benchmark line and normal curve over a trimmed distribution](assets/Screenshot_2.png)
 
@@ -181,8 +190,10 @@ cross-filtering, bookmarks, drilldown, keyboard navigation and high contrast.
 - Full statistics panel (n, μ, M, σ, min, max)
 - Value labels on bars
 - Custom bar colour, conditional formatting (fx), opacity, border and gap
+- Annotations from a text measure
+- Strip plot of every row
 
-The Pro plan has a 30-day free trial through Microsoft, which asks for a payment method at checkout.
+The Pro plan has a 1-month free trial through Microsoft (*Buy now* on AppSource), which asks for a payment method at checkout.
 
 ---
 

@@ -1,4 +1,4 @@
-# Histogram Pro — Tips & Hints (v1.6.0.0)
+# Histogram Pro — Tips & Hints (v1.7.0.0)
 
 A histogram answers one question: **where does my data actually sit?** Not the total, not
 the ranking — the shape. This page is the short version of everything worth knowing.
@@ -27,6 +27,7 @@ Full documentation, with search: https://tinocallarisa-web.github.io/histogram-p
 | **Values** | Measure | The numeric field to distribute. Required. Its format string is used everywhere, dynamic formats included. |
 | **Detail (rows)** | Grouping | The row-level field. Enables per-row counting, cross-filtering and drill-down. |
 | **Small multiples** *(Pro)* | Grouping | One histogram per value, on shared bins and a shared vertical scale. |
+| **Annotation** *(Pro)* | Measure | A text measure: a note for the rows that have a value, written beside their bar. |
 | **Tooltips** | Measure | Extra measures on hover, shown as averages over the bin. |
 
 ---
@@ -34,44 +35,54 @@ Full documentation, with search: https://tinocallarisa-web.github.io/histogram-p
 ## Format pane
 
 - **Style template** — Report theme (default) and Classic are free; Boardroom, Ledger,
-  Editorial, Signal, Aurora and Terrace are *(Pro)*; bring back the setup guide
+  Editorial, Signal, Aurora and Terrace are *(Pro)*; bring back the setup guide; **copy or
+  paste format** to another Histogram Pro
 - **Histogram** — bin count *(Pro)*, outlier trimming *(Pro)*, bar colour with **fx**
   conditional formatting, opacity, border and gap *(Pro)*
-- **Range bar** — show it, its colour; shortcuts and summary, colours inside and outside
-  the range *(Pro)*
-- **Axes** — axis text colour, grid colour, font size, X and Y axis titles
-- **Statistics** — mean, median, P25, P75, IQR shading and their colours; background of the
-  line labels; statistics panel and its background *(Pro)*; normal curve *(Pro)*;
-  cumulative frequency line *(Pro)*
+- **Range bar** — show it, its colour, font and size; shortcuts and summary, colours inside
+  and outside the range *(Pro)*
+- **Axes** — axis text colour, grid colour, font and size, X and Y axis titles with their
+  own font and size
+- **Statistics** — mean, median, P25, P75, IQR shading, their colours and line widths; font,
+  size and background of the line labels; statistics panel, its font and background *(Pro)*;
+  normal curve and cumulative frequency line, with their widths *(Pro)*
 - **Value zones (Pro)** — two cuts, three colours, labels with share of rows and of value;
   background, opacity, text colour and size of those labels
 - **Small multiples (Pro)** — columns (0 = automatic), space between panels, title size,
-  colour, bold and alignment, panel background and border
-- **Legend** — show, bottom position, font size and colour, the label of each line
+  font, colour, bold and alignment, panel background and border
+- **Legend** — show, bottom position, font, size and colour, the label of each line
 - **Benchmark** — a target or SLA line with value, colour and label; colour the bars by side
 - **IBCS** — monochrome presentation following the IBCS notation
-- **Value labels (Pro)** — the count above each bar, or its share of all rows
+- **Value labels (Pro)** — the count above each bar, or its share of all rows; font and size
+- **Annotations (Pro)** — show, how many notes are written, font, size and colours
+- **Strip plot (Pro)** — one dot per row under the axis; dot size, colour and opacity
+- **Background** — a colour for the whole visual, or transparent
 - **Accessibility** — high contrast Automatic or On, keyboard focus colour and width,
-  minimum text size
+  minimum text size (7 pt by default)
 
 ---
 
-## New in 1.6 — dynamic formats and the Accessibility card
+## New in 1.7 — see every row, write on the chart *(Pro)*
 
-**Dynamic format strings.** A measure with a dynamic format — a currency picked in a slicer,
-a calculation group — now shows that format on the axis, the bin ranges in the tooltip, the
-mean, median and quartile lines, the statistics panel and the labels. A bar mixes many rows,
-so the visual uses the row format only when **every row shares it**; when the rows carry
-different strings it falls back to the column's format. Tooltip measures work the same way.
+**Strip plot.** *Strip plot → Show strip plot* adds a band under the axis with one dot per
+row. A bar says how many; the strip says which — a gap inside a bar, a cluster at one end
+of it, the single order 40 days late in the clipped tail. Leave *Opacity* at 0: it gets
+lighter on its own as rows grow. Above 5,000 rows, evenly spaced rows are drawn.
 
-**Accessibility** (last card of the format pane, free):
+**Annotations.** Put a text measure in **Annotation** — a comment column, or
+`IF([Days] > 30, "Supplier strike")`. Each row with a value adds its note to its bar, written
+clear of the bars with a line to it, and *(+N)* when the bar holds more notes. The first five
+from the left are written (*Notes written on the chart*, up to 12); the others are in the
+tooltip.
 
-- **High contrast → On** draws the chart black on white even without a Windows contrast
-  theme: useful on a projector, a printout or for one reader. *Automatic* follows Windows.
-- **Focus color / Focus width** — the outline around the bar that has the keyboard focus.
-- **Minimum text size** (default 6) — no text the visual draws goes below it: axis, labels,
-  legend, statistics panel, zone labels and panel titles. Raise it to 10 or 12 for a report
-  read on a wall screen.
+**Every text has a font and a size, in points** like the native visuals: 9 pt for axis,
+labels and legend, 10 pt for titles. A size typed in an earlier version keeps its number and
+looks about a third larger — lower it. Line widths, a **Background** card (with small
+multiples, the panels keep their own) and **Copy or paste format** (*Style template*) are
+free.
+
+**Small tiles.** The chart shrinks as a whole instead of losing the plot to the axes; line
+labels share a row and value labels never overlap — hover a bar for a hidden one.
 
 ---
 
@@ -190,6 +201,7 @@ part of it. Raise the bin count so each bar covers fewer rows.
 | Cross-filtering, Ctrl+click, bookmarks, drill-down | ✓ | ✓ |
 | Range bar | ✓ | ✓ |
 | Report theme and Classic styles, on-object formatting | ✓ | ✓ |
+| Fonts and sizes, line widths, background, copy or paste format | ✓ | ✓ |
 | Bin count | 10 | **2 to 100** |
 | Six more styles | — | **✓** |
 | Range shortcuts and summary | — | **✓** |
@@ -201,10 +213,13 @@ part of it. Raise the bin count so each bar covers fewer rows.
 | Normal curve overlay | — | **✓** |
 | Value labels on bars | — | **✓** |
 | Bar colour, fx, opacity, border and gap | — | **✓** |
+| Strip plot of every row | — | **✓** |
+| Annotations from a text measure | — | **✓** |
 
 Every paid setting says **(Pro)** in the format pane. Turn one on while editing without a
 licence and it is drawn working on your data, under a **"Pro preview"** watermark that names
-it, with Power BI's own notification and its link. In reading view the free chart is shown.
+it and says how to get it (*1-month free trial: Buy now*), with Power BI's own notification
+and its link. In reading view the free chart is shown.
 
 ---
 
@@ -215,8 +230,10 @@ it, with Power BI's own notification and its link. In reading view the free char
   trim settings to set the range yourself.
 - **The chart says it is showing the first 30,000 rows** — you are in Power BI Desktop,
   which cannot stream data segments. Publish to the Service.
-- **A click says the bar holds too many values** — more than 10,000 distinct values. Raise
-  the bin count.
+- **A click says the bar holds too many values** — more than 10,000 distinct values, or more
+  than 1,000 rows with a hierarchy in Detail. Raise the bin count or drill down first.
+- **My texts got bigger after updating** — sizes are in points since 1.7. Lower them.
+- **A value label is missing** — it would overlap a taller neighbour. Hover the bar.
 - **The zones do not appear** — both cuts start at 0; zones draw only when they differ.
 - **Ctrl+click in another panel replaced the selection** — by design: a selection lives in
   one panel of the small multiples.
@@ -226,7 +243,7 @@ it, with Power BI's own notification and its link. In reading view the free char
 - **The chart turned black and white** — *Accessibility → High contrast* is set to *On*.
   Set it back to *Automatic* to follow Windows and get your colours and style back.
 - **A smaller font size has no effect** — *Accessibility → Minimum text size* is a floor
-  for every text. Lower it (6 is the smallest).
+  for every text. Lower it (5 pt is the smallest).
 - **The statistics are not what my report shows** — check that *Detail (rows)* holds a
   field that is unique per row. If it groups, the visual distributes the grouped values.
 

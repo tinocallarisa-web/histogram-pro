@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Infografías y capturas de la ficha de Histogram Pro 1.6 (1366x768, assets/) con la plantilla común de la web.
+"""Infografías y capturas de la ficha de Histogram Pro 1.7 (1366x768, assets/) con la plantilla común de la web.
 
 Plantilla: C:/tcviz/datos/demo_rtm/infografias.py (la misma de Box & Whisker, Radar, Treemap y Marimekko). La ficha web
 del Bullet (C:/tcviz/web/src/data.js) sigue en 1.5 y además dice cosas falsas (la previsión y la orientación vertical
@@ -12,7 +12,7 @@ Cinco imágenes: es lo que admite la ficha contando las infografías.
     node build-test.js && rm -rf .tmp/sim_pro && cp -r .tmp/drop .tmp/sim_pro && python tools/simulador/harness.py ficha && python tools/gen_infographic.py
 Salida: assets/infographic.png, infographic-pro.png, Screenshot_1..3.png; docs/infographic.html e infographic-pro.html.
 """
-import base64, html, mimetypes, os, re, shutil, subprocess, sys, tempfile, urllib.parse
+import base64, html, mimetypes, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 sys.path.insert(0, r"C:\tcviz\datos\demo_rtm")
 import infografias as I
 from PIL import Image
@@ -31,6 +31,8 @@ P = {p["id"]: p for p in I.productos()}["histogram-pro"]
 # 1.6: la ficha web sigue en 1.5; se añade la tarjeta Accesibilidad (gratis) al reparto.
 P["freemium"]["free"] = P["freemium"]["free"].replace("high contrast and twelve languages", "an Accessibility card (high contrast, focus, minimum text size) and twelve languages")
 assert "Accessibility card" in P["freemium"]["free"]
+# 1.7: la ficha web sigue en 1.6 hasta que se publique; las dos funciones Pro nuevas van primero en la infografía.
+P["freemium"]["pro"] = ["Strip plot: one dot per row under the axis", "Annotations from a text measure, beside the bars"] + P["freemium"]["pro"]
 DATOS = "Sample data: Begudes Nord, a fictitious drinks company"
 
 
@@ -49,9 +51,18 @@ def autocontenido(h_html, destino):
 def render(h_html, nombre):
     png2x = os.path.join(OUT, nombre + "@2x.png")
     png1x = os.path.join(ASSETS, nombre + ".png")
+    if os.path.exists(png2x):
+        os.remove(png2x)   # Edge vuelve antes de escribir la imagen: sin esto se reutilizaba la anterior (04-12-2026, Pareto)
     subprocess.run([I.EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
                     "--allow-file-access-from-files", f"--screenshot={png2x}", "--window-size=1366,768", I.uri(h_html).replace(" ", "%20")],
                    capture_output=True, timeout=90)
+    antes = -1
+    for _ in range(120):
+        ahora = os.path.getsize(png2x) if os.path.exists(png2x) else 0
+        if ahora and ahora == antes:
+            break
+        antes = ahora
+        time.sleep(0.5)
     Image.open(png2x).convert("RGB").resize((1366, 768), Image.LANCZOS).save(png1x, optimize=True)
     print("  ", os.path.relpath(png1x, ROOT))
 
@@ -99,7 +110,7 @@ DOS = """.dos{position:absolute;left:24px;right:24px;top:115px;bottom:40px;displ
 .dos .p li:before{content:'+';color:#2B6CB0;position:absolute;left:0;font-weight:700}
 .sub{font-size:12.5px;color:#666;margin:-4px 0 8px}"""
 free_items = ["The whole table, 10 bins", "Mean, median, quartiles and IQR", "Benchmark line and bar colouring", "Range bar to filter by value",
-              "Dynamic format strings of the measure", "Accessibility card, 12 languages"]
+              "Font and size for every text, copy format", "Accessibility card, 12 languages"]
 li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
 h2 = pagina("infographic-pro", cabecera("Free draws the shape. Pro explains it.",
                                         f'{P["name"]} — the same 900 deliveries, without and with a licence.') + f"""
@@ -136,21 +147,35 @@ def una(n, titulo, sub, img, lado_h, lado_p):
     render(h, f"Screenshot_{n}")
 
 
-una(1, "Where the volume really is", "900 deliveries in 30 bins, with value zones at 10 and 25 cases, the truck-efficient drop and the statistics panel (Pro).",
+una(1, "Where the volume really is", "900 deliveries in 30 bins: value zones at 10 and 25 cases, the truck-efficient drop, the statistics panel, a dot per delivery and a note (Pro).",
     "60_hero", "Most drops are small; most cases are not",
     ["The median delivery carries 17.6 cases and the mean 21.4: a long tail pulls the average up.",
      "Seven deliveries in ten carry 25 cases or fewer (17.3 % + 52.3 % of rows).",
      "The 30 % above 25 cases carry 54 % of all the cases delivered: that is where routing pays off.",
-     "Value zones with their share of rows and of value, more bins and the statistics panel are Pro."])
+     "The strip under the axis shows each delivery; the note marks the one-off order at the end of the tail.",
+     "Value zones, more bins, the statistics panel, the strip plot and annotations are Pro."])
 w = lambda px: f"{px * 0.82:.0f}px"   # las tres a la misma escala: 0,82 px de imagen por px del visual
 h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot, at the same scale: the range bar and the labels make room for the bars.") + f"""
 <div class="tres"><div class="card l"><b>Large · 900 × 520</b><img src="{cap('61_size_l')}" style="width:{w(900)}"></div>
 <div class="card"><b>Medium · 520 × 330</b><img src="{cap('61_size_m')}" style="width:{w(520)}"></div>
 <div class="card"><b>Small · 340 × 190</b><img src="{cap('61_size_s')}" style="width:{w(340)}"></div></div>""" + PIE, UNA)
 render(h3, "Screenshot_2")
-est = "".join(f'<div class="card"><img src="{cap("62_style_" + s)}"><b>{s.title()}</b></div>'
-              for s in ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"))
-h4 = pagina("Screenshot_3", cabecera("Six collection styles (Pro)", "The same looks as the rest of TCViz, so a page with other TCViz visuals reads as one report. Free: the Report theme and Classic.") +
-            f'<div class="est">{est}</div>' + PIE.replace(", Report theme", ""), UNA)
+# 1.7: tres estilos grandes, no seis miniaturas (norma de imágenes); los seis, nombrados en el subtítulo.
+est = "".join(f'<div class="card"><img src="{cap("63_style_" + s)}"><b>{s.title()}</b></div>' for s in ("boardroom", "editorial", "aurora"))
+h4 = pagina("Screenshot_3", cabecera("The collection styles (Pro)", "Boardroom, Editorial and Aurora shown; Ledger, Signal and Terrace too. The same looks as the rest of TCViz. Free: the Report theme and Classic.") +
+            f'<div class="est3">{est}</div>' + PIE.replace(", Report theme", ""), UNA + """
+.est3{position:absolute;left:24px;right:24px;top:112px;bottom:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.est3 .card{padding:8px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+.est3 img{flex:1 1 auto;min-height:0;max-width:100%;object-fit:contain;display:block} .est3 b{font-size:13px;margin-top:5px;color:#555}""")
 render(h4, "Screenshot_3")
+una(4, "Which deliveries hide inside a bar?", "A dot per delivery under the axis, and notes written beside their bar (Pro).",
+    "64_strip", "The bar counts; the strip shows which",
+    ["Each dot is one of the 900 deliveries, at its number of cases: the gaps and clusters inside a bar show up.",
+     "A text measure in Annotation writes its note beside the bar that holds that row, clear of the bars.",
+     "Above 5,000 rows, evenly spaced rows are drawn. Strip plot and annotations are Pro."])
+una(5, "Do both channels deliver alike?", "One panel per channel on shared bins and a shared scale, each with its dots and its statistics (Pro).",
+    "65_channels", "Horeca and Retail, side by side",
+    ["Same bins and same vertical scale in every panel, so a taller bar really is more deliveries.",
+     "Mean, median and the statistics panel are computed per panel.",
+     "Each panel has its own strip: Horeca's deliveries are packed under 20 cases, Retail's spread out to the end of the axis."])
 print("ok")

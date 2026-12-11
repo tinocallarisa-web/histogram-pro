@@ -160,6 +160,32 @@
   <p class="lead">Every version published to Microsoft AppSource, newest first. Versions since 1.2 are tagged in the
   <a href="https://github.com/tinocallarisa-web/histogram-pro" target="_blank">GitHub repository</a>.</p>
 
+  <h2 id="v1.7.0.0">1.7.0.0 <span style="font-weight:400;color:var(--t3);font-size:13px;">· 2026-12</span></h2>
+  <div class="card">
+    <h3>Added</h3>
+    <ul>
+      <li><strong>Font and size for every text.</strong> Axis labels and axis titles (each with their own), the labels of the mean, median, quartile, benchmark and normal-curve lines, the range bar (minimum and maximum boxes, shortcuts and summary), zone labels, value labels, legend, small-multiple titles, the statistics panel and annotations each have a <em>Font</em> and a <em>Font size</em>. The range bar grows with its text. Free, except on the cards that are Pro.</li>
+      <li><strong>Annotations (Pro).</strong> A new <em>Annotation</em> field: a text measure whose value, on the rows that have one, is shown as a note beside the bar that holds them — "Supplier strike", "New warehouse". Notes are placed clear of the bars, with a leader line and a dot. <em>Annotations</em> card: show, maximum notes (0–12, default 5), font, size, text colour, background and line colour. The note also appears in the bar's tooltip.</li>
+      <li><strong>Strip plot (Pro).</strong> One dot per row under the axis, so the rows behind each bar are visible — gaps, clusters and single extreme values a bar hides. Dot size, colour and opacity. Above 5,000 rows, evenly spaced rows of the sorted data are drawn. The dots dim with the range bar, the selection and cross-highlighting, as the bars do.</li>
+      <li><strong>Line width.</strong> Mean, median, P25/P75, normal curve (Pro) and cumulative line (Pro), from 0.5 to 8. The legend draws each line at its width; the dots of the cumulative line follow it.</li>
+      <li><strong>Background card.</strong> A colour for the whole visual (empty = the style's) and <em>Transparent</em>. With small multiples, the style's background goes on each panel and the visual stays transparent, so the panel background and the visual background are set independently.</li>
+      <li><strong>Copy or paste format</strong> (<em>Style template</em> card). While editing, a panel inside the visual shows its formatting as text, to copy into another Histogram Pro in the same report or another one. Colours, fonts, sizes, lines and switches travel; texts, fx rules, bins, trims, cut points, the benchmark value and accessibility settings stay. No network, no files, no permissions. Free.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li><strong>Text sizes are in points</strong>, like the native visuals. The default sizes are new (9 pt for axis, labels and legend; 10 pt for axis titles and small-multiple titles; 7 pt as the minimum). A size you typed by hand keeps its number and looks about a third larger. The default font is the one shared by the TCViz visuals.</li>
+      <li><strong>The chart shrinks as a whole in small tiles.</strong> Below 760 × 440 px the chart is drawn at its full layout and scaled down (to 60&nbsp;% at most), so it keeps its proportions instead of losing the plot to the axes. Text is never drawn below the minimum size.</li>
+      <li><strong>Report-size layout.</strong> The labels of the mean, median and quartile lines share a row when they do not touch, instead of one row per line. When value labels would overlap on narrow bars, the label of the taller bar is kept; every value is still in the tooltip. The note <em>"Axis clipped to the long tail"</em> has its own band and no longer covers the axis. The statistics panel is as wide as its text.</li>
+      <li><strong>Pro preview watermark.</strong> It now also says how to get Pro: <em>"1-month free trial: Buy now"</em>. No price, because it depends on the country.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><strong>Selections that could freeze Power BI Desktop.</strong> When a bar cannot use the exact filter (drill mode, or a model with no table.column target), the visual selects row by row; it now does so up to 1,000 rows and above that declines and says so. The exact filter is unchanged, up to 10,000 distinct values.</li>
+      <li><strong>Filter and selection at the same time.</strong> The exact filter and the row selection are never active together: applying one clears the other.</li>
+      <li><strong>Context menu on a bar.</strong> A bar that holds several rows opened the context menu with the identity of its first row only. It now opens without a row identity; a bar with a single row still passes it.</li>
+    </ul>
+  </div>
+
   <h2 id="v1.6.0.0">1.6.0.0 <span style="font-weight:400;color:var(--t3);font-size:13px;">· 2026-11</span></h2>
   <div class="card">
     <h3>Added</h3>

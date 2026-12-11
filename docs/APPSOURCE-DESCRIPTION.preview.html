@@ -1,11 +1,12 @@
-<p>Every other visual on the page tells you how much. A histogram tells you how it is spread<br>— where the mass sits, how far the tail runs, whether there are two populations hiding<br>inside what looks like one.</p>
+<!doctype html><meta charset='utf-8'><title>Vista previa de la ficha</title><body style='font:14px/1.5 Segoe UI,sans-serif;max-width:620px;margin:24px auto;color:#323130'><p style='color:#8a8886'>Vista previa aproximada (la tienda usa sus propios estilos). No se pega.</p><hr><p>Every other visual on the page tells you how much. A histogram tells you how it is spread<br>— where the mass sits, how far the tail runs, whether there are two populations hiding<br>inside what looks like one.</p>
 <p>An average is a single number standing in for thousands of rows, and it hides everything<br>that matters. Power BI has no native histogram, so the usual answer is a calculated column<br>of bins in DAX: it fixes the bin count at design time and gives you no mean, no median<br>and no quartiles.</p>
 <p>Drop a numeric measure into Values and the row-level field into Detail (rows). That is the<br>whole setup.</p>
-<p><strong>🆕 WHAT'S NEW IN 1.6.0.0</strong></p>
+<p><strong>🆕 WHAT'S NEW IN 1.7.0.0</strong></p>
 <ul>
-<li>Dynamic format strings: when every row shares one format (the currency chosen in the report, a calculation group), the axis, tooltip, reference lines, statistics panel and labels use it. Mixed formats fall back to the column's format.</li>
-<li>Accessibility card: forced high contrast, keyboard focus colour and width, and a minimum text size.</li>
-<li>The Pro preview watermark is the common TCViz one: centred, never covering the data.</li>
+<li>Strip plot (Pro): one dot per row under the axis — the gaps, clusters and single extreme values a bar hides.</li>
+<li>Annotations (Pro): a text measure writes its notes beside the bars that hold those rows.</li>
+<li>Font and size for every text, line widths, and copy or paste format.</li>
+<li>In small tiles the chart shrinks as a whole and labels never overlap.</li>
 </ul>
 <p><strong>▸ WHAT YOU GET</strong></p>
 <ul>
@@ -26,11 +27,11 @@
 <li>Six style templates, chosen in one click and drawn at once on your own data</li>
 <li>Range shortcuts: Q1 to Q4, no outliers and top 10%, with what the range holds</li>
 <li>Cumulative frequency line on its own 0–100% axis</li>
-<li>Bin count from 2 to 100, outlier trimming, normal curve, statistics panel (n, mean, median, standard deviation, min, max), value labels, bar colour with Conditional formatting (fx)</li>
+<li>Bin count from 2 to 100, outlier trimming, normal curve, statistics panel (n, mean, median, standard deviation, min, max), value labels, bar colour with Conditional formatting (fx), strip plot and annotations</li>
 </ul>
 <p><strong>⚖️ FREE AND PRO</strong></p>
-<p>The free tier is the histogram itself, over your whole dataset, with no watermark and no<br>row limit of ours: ten bins, mean and median, quartiles and IQR, the benchmark, the<br>legend, the range bar, the report's theme and the Classic style, on-object formatting,<br>cross-filtering, bookmarks, drilldown, IBCS mode, keyboard and high contrast.</p>
-<p>Turn on a Pro feature while editing and it is drawn working on your own data, under a<br>"Pro preview" watermark that names it. Every paid setting says (Pro) in the format pane<br>and is never hidden. To see Pro in a published report, each reader needs a licence;<br>without one, they see the free chart.</p>
+<p>The free tier is the histogram itself, over your whole dataset, with no watermark and no<br>row limit of ours: ten bins, mean and median, quartiles and IQR, the benchmark, the<br>legend, the range bar, the report's theme and the Classic style, fonts and line widths,<br>on-object formatting, copy or paste format, cross-filtering, bookmarks, drilldown, IBCS mode, keyboard and high contrast.</p>
+<p>Turn on a Pro feature while editing and it is drawn working on your own data, under a<br>"Pro preview" watermark that names it. Every paid setting says (Pro) in the format pane<br>and is never hidden. Buy now starts a 1-month free trial. To see Pro in a published<br>report, each reader needs a licence; without one, they see the free chart.</p>
 <p><strong>♿ ACCESSIBILITY</strong></p>
 <ul>
 <li>Keyboard: Tab into the chart, arrows move between bars, Enter or Space selects, Esc clears</li>
@@ -46,4 +47,4 @@
 <li>Put the number to distribute in Values.</li>
 <li>Open the Format pane for bins, zones, benchmark and statistics.</li>
 </ol>
-<p>Documentation: https://tinocallarisa-web.github.io/histogram-pro/support.html<br>Support: support@tcviz.com</p>
+<p>Documentation: https://tinocallarisa-web.github.io/histogram-pro/support.html<br>Support: support@tcviz.com</p></body>

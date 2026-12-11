@@ -98,7 +98,7 @@ TICKS = "() => Array.from(document.querySelectorAll('svg text')).map(t => t.text
 
 
 async def ficha(b):
-    """Imágenes de la ficha (1.6): build de prueba con Pro forzado (sin marca de agua)."""
+    """Imágenes de la ficha (1.7): build de prueba con Pro forzado (sin marca de agua)."""
     async def shot(name, data, W, H):
         pg = await page(b, "sim_pro", data, W, H, name=name)
         await pg.close()
@@ -107,13 +107,29 @@ async def ficha(b):
     await shot("60_free", dv(free), 760, 500)
     await shot("60_pro", dv({"histogram": {"bins": 24}, "statistics": {"showNormal": True, "showStats": True}, "rangeBar": {"show": False},
                              "smallMultiples": {"columns": 1}}, panel=True), 760, 500)
+    # 1.7: la captura principal enseña también la tira de puntos y una anotación (las dos funciones nuevas, Pro).
+    base = dv()["categorical"]["values"][0]["values"]
+    larga = max(range(len(base)), key=lambda k: base[k])
     await shot("60_hero", dv({"histogram": {"bins": 30}, "statistics": {"showStats": True},
                               "benchmark": {"show": True, "value": 25, "label": "Truck-efficient drop"},
-                              "zones": {"show": True, "cut1": 10, "cut2": 25, "showLabels": True, "showValueShare": True}}), 900, 600)
+                              "zones": {"show": True, "cut1": 10, "cut2": 25, "showLabels": True, "showValueShare": True},
+                              "stripPlot": {"show": True}},
+                             notes={larga: "Trade fair order, one-off"}), 900, 600)
     for k, (w, hh) in {"l": (900, 520), "m": (520, 330), "s": (340, 190)}.items():
         await shot("61_size_" + k, dv(free), w, hh)
     for k in ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"):
         await shot("62_style_" + k, dv({"style": {"template": k}, "statistics": {"showStats": False}, "rangeBar": {"show": False}}), 760, 480)
+    # 1.7: capturas a casi 1:1 con su hueco en la imagen y texto mínimo de 9 pt (12 px), para que se lean (rechazo 100.3.2.2).
+    leer = {"accessibility": {"minTextSize": 9}}
+    for k in ("boardroom", "editorial", "aurora"):
+        await shot("63_style_" + k, dv({**leer, "style": {"template": k}, "statistics": {"showStats": False, "showP25": True, "showP75": True, "showIQR": True},
+                                        "rangeBar": {"show": False}, "legend": {"show": True}}), 420, 540)
+    notas = {k: t for k, t in zip(sorted(range(len(base)), key=lambda k: -base[k])[:1] + [i for i in range(len(base)) if 13.9 < base[i] < 14.1][:1],
+                                   ["Trade fair order, one-off", "Pilot route, new van"])}
+    await shot("64_strip", dv({**leer, "histogram": {"bins": 20}, "stripPlot": {"show": True, "dotSize": 3}, "rangeBar": {"show": False},
+                               "statistics": {"showStats": False}}, notes=notas), 900, 560)
+    await shot("65_channels", dv({**leer, "histogram": {"bins": 20}, "stripPlot": {"show": True}, "statistics": {"showStats": True},
+                                  "rangeBar": {"show": False}, "smallMultiples": {"columns": 2}}, panel=True), 900, 560)
 
 
 async def main():

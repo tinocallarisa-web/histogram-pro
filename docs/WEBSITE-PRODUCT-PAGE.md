@@ -1,6 +1,6 @@
 # Histogram Pro — TCViz Web Product Page Content
 
-Content for the four tabs of the TCViz product page. Current version: **1.5.0.0**. Publish these changes to tcviz.com only once 1.5.0.0 is live on AppSource.
+Content for the four tabs of the TCViz product page. Current version: **1.7.0.0**. Publish these changes to tcviz.com only once 1.7.0.0 is live on AppSource.
 
 **Source of truth:** this file is the draft. What tcviz.com actually serves lives in
 `src/data.jsx` of the `tcviz-web` repository — **the `.jsx`, not the `.js`**, which is
@@ -69,13 +69,17 @@ Everything below is free except the items marked **(Pro)**.
 - **(Pro)** Small multiples: one histogram per value of a field, on shared bins and a
   shared vertical scale, with per-panel statistics
 - **(Pro)** Cumulative frequency line on its own 0–100% axis
+- **(Pro)** Strip plot: one dot per row under the axis — the gaps, clusters and single
+  extreme values a bar hides
+- **(Pro)** Annotations: a text measure writes its notes beside the bars that hold those rows
 
 ### The reference lines
 - Mean and median, each with its own colour
 - P25, P75 and IQR shading
 - A benchmark line for a target or SLA, with its own value, colour and label, and the bars
   coloured by which side they fall on
-- A legend, on top or along the bottom, with editable labels, font size and colour
+- A legend, on top or along the bottom, with editable labels, font, size and colour
+- A width for every line, from 0.5 to 8
 - **(Pro)** Normal curve overlay, to check the distribution against a normal of the same
   mean and deviation
 - **(Pro)** Statistics panel on the chart: n, mean, median, standard deviation, min and max
@@ -85,6 +89,10 @@ Everything below is free except the items marked **(Pro)**.
 - On-object formatting on the canvas, and a setup guide for new visuals
 - **(Pro)** Six style templates: Boardroom, Ledger, Editorial, Signal, Aurora and Terrace
 - IBCS monochrome mode for standards-based reporting
+- A font and a size in points for every text; in small tiles the chart shrinks as a whole
+  and labels never overlap
+- A background for the whole visual, or transparent; with small multiples, each panel keeps its own
+- Copy or paste format, to give another Histogram Pro the same look
 - Backgrounds for the statistics panel and the labels, so they read over any bar
 - **(Pro)** Bar colour with conditional formatting (fx), opacity, border colour and width,
   and the gap between bars
@@ -92,7 +100,7 @@ Everything below is free except the items marked **(Pro)**.
 
 ### In the report
 - **Cross-filtering by the bar** — one click filters by every row behind it, up to 10,000
-  distinct values at once
+  distinct values at once (1,000 rows with a hierarchy in Detail)
 - Ctrl+click adds bars; the selected bars stay highlighted
 - **Bookmarks** restore the filter and the highlighted bars
 - Cross-highlighting from other visuals
@@ -107,7 +115,8 @@ Everything below is free except the items marked **(Pro)**.
 
 ### Accessibility
 - Keyboard focus and activation on every bar, with descriptive ARIA labels
-- High-contrast themes follow the Power BI palette
+- High-contrast themes follow the Power BI palette, or force it On
+- Focus colour and width, and a minimum text size (7 pt by default) for everything drawn
 
 ### Free vs Pro
 
@@ -119,6 +128,7 @@ Everything below is free except the items marked **(Pro)**.
 | Benchmark line, legend, IBCS mode | ✓ | ✓ |
 | Cross-filtering, bookmarks, keyboard, high contrast | ✓ | ✓ |
 | Range bar, Report theme and Classic styles | ✓ | ✓ |
+| Fonts and sizes, line widths, background, copy or paste format | ✓ | ✓ |
 | **Bin count** | 10 | **2 to 100** |
 | **Six more styles** | — | **✓** |
 | **Range shortcuts and summary** | — | **✓** |
@@ -130,9 +140,12 @@ Everything below is free except the items marked **(Pro)**.
 | **Normal curve overlay** | — | **✓** |
 | **Value labels on bars** | — | **✓** |
 | **Bar colour, opacity, border, gap** | — | **✓** |
+| **Strip plot** | — | **✓** |
+| **Annotations** | — | **✓** |
 
 Turn on a `(Pro)` setting while editing without a licence and it is drawn working on your
-own data, under a "Pro preview" watermark that names it, with Power BI's own notification
+own data, under a "Pro preview" watermark that names it and says how to get it (1-month free trial:
+Buy now), with Power BI's own notification
 and the link to obtain a licence. In reading view the free chart is shown.
 
 ---
@@ -179,6 +192,16 @@ export — never prompt a paying customer to buy what they already own.
 ---
 
 ## TAB 4: CHANGELOG
+
+### 1.7.0.0 — December 2026
+- **Added (Pro):** strip plot of every row; annotations from a text measure
+- **Added:** a font and a size for every text, line widths, a Background card, copy or paste format
+- **Changed:** sizes in points; small tiles shrink as a whole; line labels share a row and value labels never overlap
+- **Fixed:** row-by-row selections capped at 1,000 rows so Desktop does not freeze; context menu of a bar with several rows
+
+### 1.6.0.0 — November 2026
+- **Added:** dynamic format strings, Accessibility card (forced high contrast, focus colour and width, minimum text size)
+- **Changed:** the common TCViz Pro preview watermark; the statistics panel steps aside in small tiles
 
 ### 1.5.0.0 — November 2026
 - **Changed:** the default look follows the report's theme; Classic keeps the previous one
