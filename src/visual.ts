@@ -2907,7 +2907,19 @@ export class Visual implements IVisual {
         };
         type Caja = { x: number; y: number; w: number; h: number };
         const pisa = (a: Caja, b: Caja, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
-        const hilo = (x: number, y: number, f: [number, number]): Caja => ({ x: Math.min(x, f[0]) - 1, y: Math.min(y, f[1]), w: Math.abs(x - f[0]) + 2, h: Math.abs(y - f[1]) });
+        // 1.7: la línea de una nota se comprueba como línea (puntos a lo largo), no como su rectángulo envolvente: una
+        // diagonal larga «tapaba» todas las etiquetas de su rectángulo sin cruzarlas, y la nota se quedaba en un punto.
+        type Hilo = [number, number, number, number];
+        const cruza = (h: Hilo, o: Caja, m = 1, salida = 0) => {
+            const largo = Math.hypot(h[2] - h[0], h[3] - h[1]) || 1;
+            for (let i = 1; i < 24; i++) {
+                if (largo * i / 24 < salida) continue;   // los primeros px junto al punto no cuentan (su propia etiqueta)
+                const x = h[0] + (h[2] - h[0]) * i / 24, y = h[1] + (h[3] - h[1]) * i / 24;
+                if (x > o.x - m && x < o.x + o.w + m && y > o.y - m && y < o.y + o.h + m) return true;
+            }
+            return false;
+        };
+        const hilos: Hilo[] = [];
         const barras: Caja[] = barsG.selectAll<SVGRectElement, unknown>(".hp-bar").nodes().map(n => ({
             x: +n.getAttribute("x")!, y: +n.getAttribute("y")!, w: +n.getAttribute("width")!, h: +n.getAttribute("height")! }));
         // Lo que ya está escrito: etiquetas de μ, M, cuartiles, zonas, referencia, etiquetas de valor y panel de estadísticas.
@@ -2918,19 +2930,27 @@ export class Visual implements IVisual {
         });
         let escritas = 0;
         for (const it of items.slice().sort((a, b) => a.x - b.x)) {
-            const ay = Math.max(4, it.y - 5);
+            const ay = Math.max(4, it.y);   // 1.7: el punto, en el borde de la barra; encima pisaba su etiqueta de valor
             let mejor: Caja | null = null, fin: [number, number] = [0, 0], coste = Infinity, lineas: string[] = [];
             if (escritas < s.annMax) {
                 lineas = partir(it.text + (it.more > 0 ? ` (+${this.fmtInt(it.more)})` : ""));
                 const w = Math.max(...lineas.map(mide)) + 2 * padX, h = lineas.length * lh + 2 * padY;
-                for (const dx of [-w / 2, -14, -w * 0.25, -w * 0.75, 14 - w, 10, 34, -w - 10]) {
+                // 1.7: primero encima de la barra; si ahí no cabe (barra alta bajo la franja de μ, Q1, Q3), al lado, sobre las barras
+                // más bajas o el hueco, también por debajo de la cima. Antes solo se probaba encima y la nota quedaba en un punto.
+                const lejos = [-w - 40, 40, -w - 90, 90, -w - 150, 150, -w - 230, 230];
+                for (const dx of [-w / 2, -14, -w * 0.25, -w * 0.75, 14 - w, 10, 34, -w - 10, ...lejos]) {
                     const x = Math.max(0, Math.min(W - w, it.x + dx));
-                    for (let y = ay - 8 - h; y >= -2; y -= 4) {
+                    for (let y = -2; y <= H - h - 2; y += 4) {
                         const c: Caja = { x, y, w, h };
-                        if (barras.some(o => pisa(c, o)) || puestas.some(o => pisa(c, o, 3))) continue;
-                        const f: [number, number] = [Math.max(x + 4, Math.min(x + w - 4, it.x)), y + h];
-                        if (puestas.some(o => pisa(hilo(it.x, ay, f), o))) continue;
-                        const k = Math.abs(ay - y - h) + Math.abs(x + w / 2 - it.x) * 0.5;
+                        if (barras.some(o => pisa(c, o)) || puestas.some(o => pisa(c, o, 3)) || hilos.some(hh => cruza(hh, c, 2))) continue;
+                        // El hilo sale del borde de la caja más cercano a la barra: abajo si la caja está encima, de lado si está al lado.
+                        const f: [number, number] = y + h <= ay ? [Math.max(x + 4, Math.min(x + w - 4, it.x)), y + h]
+                            : [x + w < it.x ? x + w : x > it.x ? x : Math.max(x + 4, Math.min(x + w - 4, it.x)), Math.max(y + 4, Math.min(y + h - 4, ay))];
+                        if (puestas.some(o => cruza([it.x, ay, f[0], f[1]], o, 1, 10))) continue;
+                        // Coste: distancia a la cima de la barra; estar debajo de ella se paga más (se lee peor que encima).
+                        // y cada barra que cruza la línea cuesta como 80 px de distancia: mejor lejos sobre el hueco que a través de barras.
+                        const cruces = barras.filter(o => cruza([it.x, ay, f[0], f[1]], o, -1)).length;
+                        const k = Math.abs(ay - y - h) * (y + h > ay ? 1.6 : 1) + Math.abs(x + w / 2 - it.x) * 0.5 + cruces * 80;
                         if (k < coste) { coste = k; mejor = c; fin = f; }
                     }
                 }
@@ -2943,7 +2963,8 @@ export class Visual implements IVisual {
                     .attr("fill", bg).attr("stroke", line).attr("stroke-width", hc ? 2 : 0.75);
                 lineas.forEach((l, i) => nota.append("text").attr("x", c.x + padX).attr("y", c.y + padY + lh * i + fs * 0.95)
                     .style("font-size", fs + "px").style("fill", ink).text(l));
-                puestas.push(c, hilo(it.x, ay, fin));
+                puestas.push(c);
+                hilos.push([it.x, ay, fin[0], fin[1]]);
                 escritas++;
             }
             nota.append("circle").attr("cx", it.x).attr("cy", ay).attr("r", mejor ? 2.5 : 3.5).attr("fill", line).attr("stroke", bg).attr("stroke-width", 1);

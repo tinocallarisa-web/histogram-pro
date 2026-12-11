@@ -289,6 +289,15 @@ async def main():
         mt = await pg.evaluate("() => __v.getFormattingModel().cards.find(c => c.uid === 'accessibility_card').groups[0].slices.find(s => s.uid === 'acc_mt').control.properties.value")
         check("Accesibilidad: el panel enseña el texto mínimo en pt (7), también al encoger", mt == 7, str(mt))
         await pg.close()
+        # Nota en la barra más alta, con la franja de arriba llena (μ, M, Q1, Q3, IQR, curvas, etiquetas): antes solo iba al tooltip.
+        vals = dv()["categorical"]["values"][0]["values"]
+        alta = {k: "Promo week" for k in [i for i in range(len(vals)) if 10.5 < vals[i] < 11.5][:1]}
+        alta.update({k: "Supplier strike" for k in [i for i in range(len(vals)) if 15.5 < vals[i] < 16.5][:1]})
+        pg = await page(b, "sim_pro", dv({"statistics": {"showP25": True, "showP75": True, "showIQR": True, "showNormal": True, "showCumulative": True},
+                                          "valueLabels": {"show": True, "showPercent": True}, "histogram": {"bins": 20}, "stripPlot": {"show": True}}, notes=alta), 900, 520, name="33_nota_barra_alta")
+        n = await pg.evaluate("() => document.querySelectorAll('.hp-note rect').length")
+        check("nota en una barra alta: se escribe en el gráfico (al lado si encima no cabe)", n == 2, str(n))
+        await pg.close()
         print("Selección: tope de select(), un mecanismo a la vez, menú contextual")
         clic = """(ev) => { const bars = Array.from(document.querySelectorAll('.hp-bar')); const big = bars.reduce((m, b) => +b.getAttribute('height') > +m.getAttribute('height') ? b : m);
             __calls.length = 0; big.dispatchEvent(new MouseEvent(ev, { bubbles: true, clientX: 10, clientY: 10 })); return { calls: __calls.slice(), aviso: !!document.querySelector('.oversized-notice') }; }"""
