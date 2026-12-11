@@ -175,6 +175,22 @@
             "bool": true
           }
         },
+        "fontSize": {
+          "displayName": "Font size",
+          "displayNameKey": "Prop_rangeBar_fontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_rangeBar_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "color": {
           "displayName": "Range color",
           "displayNameKey": "Prop_rangeBar_color",
@@ -358,6 +374,22 @@
             }
           }
         },
+        "titleFontSize": {
+          "displayName": "Title font size",
+          "displayNameKey": "Prop_axes_titleFontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "titleFontFamily": {
+          "displayName": "Title font",
+          "displayNameKey": "Prop_axes_titleFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "showXLabel": {
           "displayName": "Show X label",
           "displayNameKey": "Prop_axes_showXLabel",
@@ -525,6 +557,38 @@
           "displayNameKey": "Prop_statistics_statsBgOpacity",
           "type": {
             "numeric": true
+          }
+        },
+        "labelFontSize": {
+          "displayName": "Line label font size",
+          "displayNameKey": "Prop_statistics_labelFontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "labelFontFamily": {
+          "displayName": "Line label font",
+          "displayNameKey": "Prop_statistics_labelFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "statsFontSize": {
+          "displayName": "Stats panel font size",
+          "displayNameKey": "Prop_statistics_statsFontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "statsFontFamily": {
+          "displayName": "Stats panel font",
+          "displayNameKey": "Prop_statistics_statsFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "labelBgColor": {
@@ -1158,6 +1222,30 @@
           "displayNameKey": "Prop_accessibility_minTextSize",
           "type": {
             "numeric": true
+          }
+        }
+      }
+    },
+    "background": {
+      "displayName": "Background",
+      "displayNameKey": "Obj_background",
+      "properties": {
+        "color": {
+          "displayName": "Color (empty = style)",
+          "displayNameKey": "Prop_background_color",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "transparent": {
+          "displayName": "Transparent (no background)",
+          "displayNameKey": "Prop_background_transparent",
+          "type": {
+            "bool": true
           }
         }
       }

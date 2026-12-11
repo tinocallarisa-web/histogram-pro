@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "点大小",
   "Prop_stripPlot_color": "点颜色",
   "Prop_stripPlot_opacity": "不透明度 %（0 = 自动）",
-  "Feat_strip": "条带点图"
+  "Feat_strip": "条带点图",
+  "Prop_axes_titleFontSize": "标题字号",
+  "Prop_axes_titleFontFamily": "标题字体",
+  "Prop_statistics_labelFontSize": "线条标签字号",
+  "Prop_statistics_labelFontFamily": "线条标签字体",
+  "Prop_statistics_statsFontSize": "统计面板字号",
+  "Prop_statistics_statsFontFamily": "统计面板字体",
+  "Prop_rangeBar_fontSize": "字号",
+  "Prop_rangeBar_fontFamily": "字体",
+  "Obj_background": "背景",
+  "Prop_background_color": "颜色 (空 = 样式)",
+  "Prop_background_transparent": "透明 (无背景)"
 }

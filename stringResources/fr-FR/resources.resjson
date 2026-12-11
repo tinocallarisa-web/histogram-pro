@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Taille des points",
   "Prop_stripPlot_color": "Couleur des points",
   "Prop_stripPlot_opacity": "Opacité % (0 = automatique)",
-  "Feat_strip": "bande de points"
+  "Feat_strip": "bande de points",
+  "Prop_axes_titleFontSize": "Taille de police du titre",
+  "Prop_axes_titleFontFamily": "Police du titre",
+  "Prop_statistics_labelFontSize": "Taille de police des étiquettes de ligne",
+  "Prop_statistics_labelFontFamily": "Police des étiquettes de ligne",
+  "Prop_statistics_statsFontSize": "Taille de police du panneau de statistiques",
+  "Prop_statistics_statsFontFamily": "Police du panneau de statistiques",
+  "Prop_rangeBar_fontSize": "Taille de police",
+  "Prop_rangeBar_fontFamily": "Police",
+  "Obj_background": "Arrière-plan",
+  "Prop_background_color": "Couleur (vide = style)",
+  "Prop_background_transparent": "Transparent (sans arrière-plan)"
 }

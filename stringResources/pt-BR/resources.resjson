@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Tamanho do ponto",
   "Prop_stripPlot_color": "Cor do ponto",
   "Prop_stripPlot_opacity": "Opacidade % (0 = automática)",
-  "Feat_strip": "faixa de pontos"
+  "Feat_strip": "faixa de pontos",
+  "Prop_axes_titleFontSize": "Tamanho da fonte do título",
+  "Prop_axes_titleFontFamily": "Fonte do título",
+  "Prop_statistics_labelFontSize": "Tamanho da fonte dos rótulos das linhas",
+  "Prop_statistics_labelFontFamily": "Fonte dos rótulos das linhas",
+  "Prop_statistics_statsFontSize": "Tamanho da fonte do painel de estatísticas",
+  "Prop_statistics_statsFontFamily": "Fonte do painel de estatísticas",
+  "Prop_rangeBar_fontSize": "Tamanho da fonte",
+  "Prop_rangeBar_fontFamily": "Fonte",
+  "Obj_background": "Plano de fundo",
+  "Prop_background_color": "Cor (vazio = estilo)",
+  "Prop_background_transparent": "Transparente (sem plano de fundo)"
 }

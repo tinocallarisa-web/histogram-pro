@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Dot size",
   "Prop_stripPlot_color": "Dot color",
   "Prop_stripPlot_opacity": "Opacity % (0 = automatic)",
-  "Feat_strip": "strip plot"
+  "Feat_strip": "strip plot",
+  "Prop_axes_titleFontSize": "Title font size",
+  "Prop_axes_titleFontFamily": "Title font",
+  "Prop_statistics_labelFontSize": "Line label font size",
+  "Prop_statistics_labelFontFamily": "Line label font",
+  "Prop_statistics_statsFontSize": "Stats panel font size",
+  "Prop_statistics_statsFontFamily": "Stats panel font",
+  "Prop_rangeBar_fontSize": "Font size",
+  "Prop_rangeBar_fontFamily": "Font",
+  "Obj_background": "Background",
+  "Prop_background_color": "Color (empty = style)",
+  "Prop_background_transparent": "Transparent (no background)"
 }

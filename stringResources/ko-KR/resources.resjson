@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "점 크기",
   "Prop_stripPlot_color": "점 색",
   "Prop_stripPlot_opacity": "불투명도 %(0 = 자동)",
-  "Feat_strip": "스트립 플롯"
+  "Feat_strip": "스트립 플롯",
+  "Prop_axes_titleFontSize": "제목 글꼴 크기",
+  "Prop_axes_titleFontFamily": "제목 글꼴",
+  "Prop_statistics_labelFontSize": "선 레이블 글꼴 크기",
+  "Prop_statistics_labelFontFamily": "선 레이블 글꼴",
+  "Prop_statistics_statsFontSize": "통계 패널 글꼴 크기",
+  "Prop_statistics_statsFontFamily": "통계 패널 글꼴",
+  "Prop_rangeBar_fontSize": "글꼴 크기",
+  "Prop_rangeBar_fontFamily": "글꼴",
+  "Obj_background": "배경",
+  "Prop_background_color": "색 (비우면 스타일)",
+  "Prop_background_transparent": "투명 (배경 없음)"
 }

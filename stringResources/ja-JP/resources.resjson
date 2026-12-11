@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "点のサイズ",
   "Prop_stripPlot_color": "点の色",
   "Prop_stripPlot_opacity": "不透明度 % (0 = 自動)",
-  "Feat_strip": "ストリップ プロット"
+  "Feat_strip": "ストリップ プロット",
+  "Prop_axes_titleFontSize": "タイトルのフォント サイズ",
+  "Prop_axes_titleFontFamily": "タイトルのフォント",
+  "Prop_statistics_labelFontSize": "線ラベルのフォント サイズ",
+  "Prop_statistics_labelFontFamily": "線ラベルのフォント",
+  "Prop_statistics_statsFontSize": "統計パネルのフォント サイズ",
+  "Prop_statistics_statsFontFamily": "統計パネルのフォント",
+  "Prop_rangeBar_fontSize": "フォント サイズ",
+  "Prop_rangeBar_fontFamily": "フォント",
+  "Obj_background": "背景",
+  "Prop_background_color": "色 (空 = スタイル)",
+  "Prop_background_transparent": "透明 (背景なし)"
 }

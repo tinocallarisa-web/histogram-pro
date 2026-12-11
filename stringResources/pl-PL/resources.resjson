@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Rozmiar punktu",
   "Prop_stripPlot_color": "Kolor punktu",
   "Prop_stripPlot_opacity": "Krycie % (0 = automatycznie)",
-  "Feat_strip": "pasek punktów"
+  "Feat_strip": "pasek punktów",
+  "Prop_axes_titleFontSize": "Rozmiar czcionki tytułu",
+  "Prop_axes_titleFontFamily": "Czcionka tytułu",
+  "Prop_statistics_labelFontSize": "Rozmiar czcionki etykiet linii",
+  "Prop_statistics_labelFontFamily": "Czcionka etykiet linii",
+  "Prop_statistics_statsFontSize": "Rozmiar czcionki panelu statystyk",
+  "Prop_statistics_statsFontFamily": "Czcionka panelu statystyk",
+  "Prop_rangeBar_fontSize": "Rozmiar czcionki",
+  "Prop_rangeBar_fontFamily": "Czcionka",
+  "Obj_background": "Tło",
+  "Prop_background_color": "Kolor (pusty = styl)",
+  "Prop_background_transparent": "Przezroczyste (bez tła)"
 }

@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Puntgrootte",
   "Prop_stripPlot_color": "Puntkleur",
   "Prop_stripPlot_opacity": "Dekking % (0 = automatisch)",
-  "Feat_strip": "puntenstrook"
+  "Feat_strip": "puntenstrook",
+  "Prop_axes_titleFontSize": "Tekengrootte titel",
+  "Prop_axes_titleFontFamily": "Lettertype van titel",
+  "Prop_statistics_labelFontSize": "Tekengrootte lijnlabels",
+  "Prop_statistics_labelFontFamily": "Lettertype lijnlabels",
+  "Prop_statistics_statsFontSize": "Tekengrootte statistiekenpaneel",
+  "Prop_statistics_statsFontFamily": "Lettertype statistiekenpaneel",
+  "Prop_rangeBar_fontSize": "Tekengrootte",
+  "Prop_rangeBar_fontFamily": "Lettertype",
+  "Obj_background": "Achtergrond",
+  "Prop_background_color": "Kleur (leeg = stijl)",
+  "Prop_background_transparent": "Transparant (geen achtergrond)"
 }

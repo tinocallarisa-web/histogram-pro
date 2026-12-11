@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Tamaño del punto",
   "Prop_stripPlot_color": "Color del punto",
   "Prop_stripPlot_opacity": "Opacidad % (0 = automática)",
-  "Feat_strip": "tira de puntos"
+  "Feat_strip": "tira de puntos",
+  "Prop_axes_titleFontSize": "Tamaño de fuente del título",
+  "Prop_axes_titleFontFamily": "Fuente del título",
+  "Prop_statistics_labelFontSize": "Tamaño de fuente de las etiquetas de línea",
+  "Prop_statistics_labelFontFamily": "Fuente de las etiquetas de línea",
+  "Prop_statistics_statsFontSize": "Tamaño de fuente del panel de estadísticas",
+  "Prop_statistics_statsFontFamily": "Fuente del panel de estadísticas",
+  "Prop_rangeBar_fontSize": "Tamaño de fuente",
+  "Prop_rangeBar_fontFamily": "Fuente",
+  "Obj_background": "Fondo",
+  "Prop_background_color": "Color (vacío = el del estilo)",
+  "Prop_background_transparent": "Transparente (sin fondo)"
 }

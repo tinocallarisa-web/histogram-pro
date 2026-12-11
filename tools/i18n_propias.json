@@ -908,7 +908,7 @@
   "Dimensione carattere titolo",
   "Tekengrootte titel",
   "Rozmiar czcionki tytułu",
-  "タイトルのフォントサイズ",
+  "タイトルのフォント サイズ",
   "标题字号",
   "제목 글꼴 크기"
  ],
@@ -1736,5 +1736,82 @@
   "ストリップ プロット",
   "条带点图",
   "스트립 플롯"
+ ],
+ "Line label font size": [
+  "Tamanho da fonte dos rótulos das linhas",
+  "Taille de police des étiquettes de ligne",
+  "Schriftgröße der Linienbeschriftungen",
+  "Dimensione carattere etichette linee",
+  "Tekengrootte lijnlabels",
+  "Rozmiar czcionki etykiet linii",
+  "線ラベルのフォント サイズ",
+  "线条标签字号",
+  "선 레이블 글꼴 크기"
+ ],
+ "Line label font": [
+  "Fonte dos rótulos das linhas",
+  "Police des étiquettes de ligne",
+  "Schriftart der Linienbeschriftungen",
+  "Carattere etichette linee",
+  "Lettertype lijnlabels",
+  "Czcionka etykiet linii",
+  "線ラベルのフォント",
+  "线条标签字体",
+  "선 레이블 글꼴"
+ ],
+ "Stats panel font size": [
+  "Tamanho da fonte do painel de estatísticas",
+  "Taille de police du panneau de statistiques",
+  "Schriftgröße des Statistikbereichs",
+  "Dimensione carattere pannello statistiche",
+  "Tekengrootte statistiekenpaneel",
+  "Rozmiar czcionki panelu statystyk",
+  "統計パネルのフォント サイズ",
+  "统计面板字号",
+  "통계 패널 글꼴 크기"
+ ],
+ "Stats panel font": [
+  "Fonte do painel de estatísticas",
+  "Police du panneau de statistiques",
+  "Schriftart des Statistikbereichs",
+  "Carattere pannello statistiche",
+  "Lettertype statistiekenpaneel",
+  "Czcionka panelu statystyk",
+  "統計パネルのフォント",
+  "统计面板字体",
+  "통계 패널 글꼴"
+ ],
+ "Background": [
+  "Plano de fundo",
+  "Arrière-plan",
+  "Hintergrund",
+  "Sfondo",
+  "Achtergrond",
+  "Tło",
+  "背景",
+  "背景",
+  "배경"
+ ],
+ "Color (empty = style)": [
+  "Cor (vazio = estilo)",
+  "Couleur (vide = style)",
+  "Farbe (leer = Stil)",
+  "Colore (vuoto = stile)",
+  "Kleur (leeg = stijl)",
+  "Kolor (pusty = styl)",
+  "色 (空 = スタイル)",
+  "颜色 (空 = 样式)",
+  "색 (비우면 스타일)"
+ ],
+ "Transparent (no background)": [
+  "Transparente (sem plano de fundo)",
+  "Transparent (sans arrière-plan)",
+  "Transparent (kein Hintergrund)",
+  "Trasparente (nessuno sfondo)",
+  "Transparant (geen achtergrond)",
+  "Przezroczyste (bez tła)",
+  "透明 (背景なし)",
+  "透明 (无背景)",
+  "투명 (배경 없음)"
  ]
 }

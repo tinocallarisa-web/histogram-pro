@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Punktgröße",
   "Prop_stripPlot_color": "Punktfarbe",
   "Prop_stripPlot_opacity": "Deckkraft % (0 = automatisch)",
-  "Feat_strip": "Punktstreifen"
+  "Feat_strip": "Punktstreifen",
+  "Prop_axes_titleFontSize": "Schriftgröße des Titels",
+  "Prop_axes_titleFontFamily": "Schriftart des Titels",
+  "Prop_statistics_labelFontSize": "Schriftgröße der Linienbeschriftungen",
+  "Prop_statistics_labelFontFamily": "Schriftart der Linienbeschriftungen",
+  "Prop_statistics_statsFontSize": "Schriftgröße des Statistikbereichs",
+  "Prop_statistics_statsFontFamily": "Schriftart des Statistikbereichs",
+  "Prop_rangeBar_fontSize": "Schriftgröße",
+  "Prop_rangeBar_fontFamily": "Schriftart",
+  "Obj_background": "Hintergrund",
+  "Prop_background_color": "Farbe (leer = Stil)",
+  "Prop_background_transparent": "Transparent (kein Hintergrund)"
 }

@@ -57,7 +57,9 @@ function matchesPlan(spIdentifier: unknown, planId: string): boolean {
 const BASE_DEFAULTS = {
     bins: 10, trimLower: 0, trimUpper: 0,
     barColor: "#00E5FF", barOpacity: 80, borderColor: "#0B1437", borderWidth: 1, barGap: 2,
-    axisColor: "#B0BEC5", gridColor: "#263238", axisFontSize: TEXT_DEFAULTS.axis as number, axisFont: "",
+    axisColor: "#B0BEC5", gridColor: "#263238", axisFontSize: TEXT_DEFAULTS.axis as number, axisFont: "", axisTitleSize: TEXT_DEFAULTS.axisTitle as number, axisTitleFont: "",
+    refFontSize: TEXT_DEFAULTS.axis as number, refFont: "", statsFontSize: TEXT_DEFAULTS.dataLabel as number, statsFont: "",
+    rangeFontSize: TEXT_DEFAULTS.axis as number, rangeFont: "",
     showXLabel: true, showYLabel: true,
     showMean: true, meanColor: "#FF4081",
     showMedian: true, medianColor: "#69F0AE",
@@ -69,7 +71,7 @@ const BASE_DEFAULTS = {
     zShow: false, zCut1: 0, zCut2: 0, zColor1: "#69F0AE", zColor2: "#FFD740", zColor3: "#FF6B6B",
     zLabels: true, zValueShare: true, zLabelBg: "", zLabelBgOpacity: 75, zLabelColor: "", zLabelSize: 0, zLabelFont: "",
     smColumns: 0, smGap: 14, smTitleSize: TEXT_DEFAULTS.smTitle as number, smTitleFont: "", smTitleColor: "#6B7785", smTitleBold: true, smTitleAlign: "left",
-    smBackground: "", smBorder: false, smBorderColor: "#E1DFDD",
+    smBackground: "", smBorder: false, smBorderColor: "#E1DFDD", bgColor: "", bgTransparent: false,
     statsBgColor: "#000000", statsBgOpacity: 35, labelBgColor: "#FFFFFF", labelBgOpacity: 75,
     legendFontSize: TEXT_DEFAULTS.legend as number, legendFont: "", legendColor: "#B0BEC5",
     showLegend: false, legendBottom: false,
@@ -110,7 +112,7 @@ interface RangeArgs extends RangeState {
     left: number; top: number; inColor: string; outColor: string;
     barOpacity: number; dim: number; shortcutsOn: boolean; step: number;
     stroke: string; strokeW: number; hc: boolean; axisColor: string; gridColor: string; accent: string;
-    fmt: (v: number) => string; fs: number;
+    fmt: (v: number) => string; fs: number; ff: string;
 }
 
 const STYLES: Record<string, StyleLook> = {
@@ -200,7 +202,8 @@ function reportLook(host: IVisualHost): StyleLook {
 interface Settings {
     bins: number; trimLower: number; trimUpper: number;
     barColor: string; barOpacity: number; borderColor: string; borderWidth: number; barGap: number;
-    axisColor: string; gridColor: string; axisFontSize: number; axisFont: string;
+    axisColor: string; gridColor: string; axisFontSize: number; axisFont: string; axisTitleSize: number; axisTitleFont: string;
+    refFontSize: number; refFont: string; statsFontSize: number; statsFont: string; rangeFontSize: number; rangeFont: string;
     showXLabel: boolean; showYLabel: boolean;
     showMean: boolean; meanColor: string;
     showMedian: boolean; medianColor: string;
@@ -212,7 +215,7 @@ interface Settings {
     zShow: boolean; zCut1: number; zCut2: number; zColor1: string; zColor2: string; zColor3: string;
     zLabels: boolean; zValueShare: boolean; zLabelBg: string; zLabelBgOpacity: number; zLabelColor: string; zLabelSize: number; zLabelFont: string;
     smColumns: number; smGap: number; smTitleSize: number; smTitleFont: string; smTitleColor: string; smTitleBold: boolean; smTitleAlign: string;
-    smBackground: string; smBorder: boolean; smBorderColor: string;
+    smBackground: string; smBorder: boolean; smBorderColor: string; bgColor: string; bgTransparent: boolean;
     statsBgColor: string; statsBgOpacity: number; labelBgColor: string; labelBgOpacity: number;
     legendFontSize: number; legendFont: string; legendColor: string;
     showLegend: boolean; legendBottom: boolean;
@@ -258,6 +261,14 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         gridColor: getColor(obj, "axes", "gridColor", DEFAULTS.gridColor),
         axisFontSize: getValue<number>(obj, "axes", "fontSize", DEFAULTS.axisFontSize),
         axisFont: getValue<string>(obj, "axes", "fontFamily", DEFAULTS.axisFont),
+        axisTitleSize: getValue<number>(obj, "axes", "titleFontSize", DEFAULTS.axisTitleSize),
+        axisTitleFont: getValue<string>(obj, "axes", "titleFontFamily", DEFAULTS.axisTitleFont),
+        refFontSize: getValue<number>(obj, "statistics", "labelFontSize", DEFAULTS.refFontSize),
+        refFont: getValue<string>(obj, "statistics", "labelFontFamily", DEFAULTS.refFont),
+        statsFontSize: getValue<number>(obj, "statistics", "statsFontSize", DEFAULTS.statsFontSize),
+        statsFont: getValue<string>(obj, "statistics", "statsFontFamily", DEFAULTS.statsFont),
+        rangeFontSize: getValue<number>(obj, "rangeBar", "fontSize", DEFAULTS.rangeFontSize),
+        rangeFont: getValue<string>(obj, "rangeBar", "fontFamily", DEFAULTS.rangeFont),
         showXLabel: getValue<boolean>(obj, "axes", "showXLabel", DEFAULTS.showXLabel),
         showYLabel: getValue<boolean>(obj, "axes", "showYLabel", DEFAULTS.showYLabel),
         showMean: getValue<boolean>(obj, "statistics", "showMean", DEFAULTS.showMean),
@@ -298,6 +309,8 @@ function parseSettings(dv: DataView, styleOk: boolean): Settings {
         smTitleBold: getValue<boolean>(obj, "smallMultiples", "titleBold", DEFAULTS.smTitleBold),
         smTitleAlign: getValue<string>(obj, "smallMultiples", "titleAlign", DEFAULTS.smTitleAlign),
         smBackground: getColor(obj, "smallMultiples", "background", DEFAULTS.smBackground),
+        bgColor: getColor(obj, "background", "color", DEFAULTS.bgColor),
+        bgTransparent: getValue<boolean>(obj, "background", "transparent", DEFAULTS.bgTransparent),
         smBorder: getValue<boolean>(obj, "smallMultiples", "border", DEFAULTS.smBorder),
         smBorderColor: getColor(obj, "smallMultiples", "borderColor", DEFAULTS.smBorderColor),
         statsBgColor: getColor(obj, "statistics", "statsBgColor", DEFAULTS.statsBgColor),
@@ -445,6 +458,8 @@ export class Visual implements IVisual {
     private lienzo: d3.Selection<HTMLDivElement, unknown, null, undefined>;
     /** Escala del lienzo en este render (0,6–1). */
     private escala = 1;
+    /** 1.7: tamaño (px) de los avisos del visual, del título de eje. */
+    private noticeFs = 12;
     private events: IVisualEventService;
     private tooltipService: ITooltipService;
     private selectionManager: ISelectionManager;
@@ -1002,8 +1017,7 @@ export class Visual implements IVisual {
             .attr("x", width - 6).attr("y", height - 4)
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#90A4AE")
-            .attr("font-size", this.fz(9))
-            .attr("font-family", FONT_STACK)
+            .attr("class", "hp-notice").attr("font-size", this.noticeFs)
             .text(this.tf("UI_Clamp", "Axis clipped to the long tail · the last bar holds everything above {0}", hiLabel));
     }
 
@@ -1017,8 +1031,7 @@ export class Visual implements IVisual {
             .attr("x", width - 6).attr("y", 12)
             .attr("text-anchor", "end")
             .attr("fill", this.pal().isHighContrast ? (this.pal().foreground?.value ?? "#FFFFFF") : "#B26A00")
-            .attr("font-size", this.fz(10))
-            .attr("font-family", FONT_STACK)
+            .attr("class", "hp-notice").attr("font-size", this.noticeFs)
             .text(txt);
     }
 
@@ -1384,6 +1397,10 @@ export class Visual implements IVisual {
         settings.legendFontSize = settings.legendFontSize ? ptToPx(settings.legendFontSize) : 0;
         settings.zLabelSize = settings.zLabelSize > 0 ? ptToPx(settings.zLabelSize) : 0;
         settings.annSize = ptToPx(settings.annSize);
+        settings.axisTitleSize = ptToPx(settings.axisTitleSize);
+        settings.refFontSize = ptToPx(settings.refFontSize);
+        settings.statsFontSize = ptToPx(settings.statsFontSize);
+        settings.rangeFontSize = ptToPx(settings.rangeFontSize);
         // Tamaño mínimo de texto (Accesibilidad, 1.6): las fuentes que elige el usuario no bajan de él; las fijas pasan por fz().
         const mt = this.a11y.minText;
         settings.axisFontSize = Math.max(mt, settings.axisFontSize);
@@ -1392,6 +1409,12 @@ export class Visual implements IVisual {
         if (settings.legendFontSize) settings.legendFontSize = Math.max(mt, settings.legendFontSize);
         if (settings.zLabelSize > 0) settings.zLabelSize = Math.max(mt, settings.zLabelSize);
         settings.annSize = Math.max(mt, settings.annSize);
+        settings.axisTitleSize = Math.max(mt, settings.axisTitleSize);
+        settings.refFontSize = Math.max(mt, settings.refFontSize);
+        settings.statsFontSize = Math.max(mt, settings.statsFontSize);
+        settings.rangeFontSize = Math.max(mt, settings.rangeFontSize);
+        // Avisos del visual (eje recortado, filas que no llegaron): siguen al título de eje, un poco más pequeños.
+        this.noticeFs = Math.max(mt, settings.axisTitleSize * 0.9);
         const host = this.container.node() as HTMLElement;
         host.style.setProperty("--hp-focus", this.pal().isHighContrast ? (this.pal().foregroundSelected?.value ?? "#FFFF00") : this.a11y.focusColor);
         host.style.setProperty("--hp-focus-w", this.a11y.focusWidth + "px");
@@ -1399,7 +1422,13 @@ export class Visual implements IVisual {
         const look = (styleOk && STYLES[settings.template]) || STYLES.report;
         const baseLook: Partial<Settings> = { ...DEFAULTS, ...look.values };
         const hcOn = this.pal().isHighContrast;
-        if (!hcOn && (look.bg || look.grad)) {
+        // 1.7, fondos (Tino, 11-12): el del visual y el de cada tarjeta de small multiples son independientes. El visual:
+        // Transparente → nada; un color → ese; sin elegir → el del estilo, salvo con small multiples, donde el estilo va
+        // en cada tarjeta (como el Sankey) y el visual queda transparente.
+        const panelsOn = !!(dataView.categorical.categories ?? []).some(c => c.source?.roles?.["panel"]) && this.allow("small multiples");
+        if (!hcOn && !settings.bgTransparent && settings.bgColor) {
+            this.svg.append("rect").attr("class", "hp-bg").attr("width", width).attr("height", height).attr("fill", settings.bgColor).attr("pointer-events", "none");
+        } else if (!hcOn && !settings.bgTransparent && !panelsOn && (look.bg || look.grad)) {
             let fill = look.bg ?? "none";
             if (look.grad) {
                 const lg = this.svg.append("defs").append("linearGradient").attr("id", "hp-bg")
@@ -1544,7 +1573,9 @@ export class Visual implements IVisual {
                            showLegendHere: boolean): void => {
         const cellH = height;
         // With a frame or a background the title needs air between it and the edge.
-        const titlePad = title && (settings.smBorder || settings.smBackground) ? 6 : 0;
+        // Fondo de la tarjeta: el del panel; sin elegir, el del estilo (1.7).
+        const panelFill = settings.smBackground || look.bg || "";
+        const titlePad = title && (settings.smBorder || panelFill) ? 6 : 0;
         const titleH = title ? Math.max(9, settings.smTitleSize) + 8 + titlePad : 0;
         if (raw.length < 2) return;
 
@@ -1616,9 +1647,10 @@ export class Visual implements IVisual {
         // The shortcuts show to whoever can use them, and to an author without a licence as
         // part of the Pro preview. A reader without a licence gets the free bar alone.
         const shortcutsOn = rangeOn && settings.rangeShortcuts && width >= 380 && height >= 260 && (this.isPro || this.proPreview);
-        const rangeH = rangeOn ? 44 : 0, chipsH = shortcutsOn ? 26 : 0;
+        // 1.7: la franja crece con el tamaño de texto de la barra (12 px → 44 y 26, como antes).
+        const rangeH = rangeOn ? 24 + Math.round(settings.rangeFontSize + 8) : 0, chipsH = shortcutsOn ? Math.round(settings.rangeFontSize + 14) : 0;
         // 1.7: la nota «eje recortado» tiene su franja; antes se pintaba encima de las marcas del eje y de los atajos.
-        const noteH = !shared && rd.clamped ? this.fz(9) + 6 : 0;
+        const noteH = !shared && rd.clamped ? this.noticeFs + 6 : 0;
         const marginB = marginB0 + rangeH + chipsH + (rangeOn ? 12 : 0) + noteH;
         const plotW = Math.max(20, width - marginL - marginR);
         const plotH = Math.max(20, height - marginT - marginB);
@@ -1641,7 +1673,7 @@ export class Visual implements IVisual {
         // one row per reference line, then the value label of the tallest bar. Bars are
         // scaled to stop below it; before, the tallest bar ran under μ and M and its
         // value label was hidden.
-        const refFs = settings.axisFontSize;
+        const refFs = settings.refFontSize;
         const zoneLabelsOn = this.allow("value zones") && settings.zShow && settings.zLabels && settings.zCut1 !== settings.zCut2;
         const zoneFs = settings.zLabelSize > 0 ? Math.max(6, settings.zLabelSize) : Math.max(this.fz(8), settings.axisFontSize - 1);
         const zoneBand = zoneLabelsOn ? zoneFs + 8 : 0;
@@ -1750,11 +1782,11 @@ export class Visual implements IVisual {
         const barOpacity = (this.allow("bar styling") ? Math.min(100, Math.max(0, settings.barOpacity)) : 80) / 100;
 
         if (title) {
-            if ((settings.smBackground && !isHighContrast) || settings.smBorder) {
+            if ((panelFill && !isHighContrast) || settings.smBorder) {
                 const fgHc = this.pal().foreground?.value ?? "#FFFFFF";
                 this.svg.append("rect").attr("class", "hp-sm-panel").attr("pointer-events", "none")
                     .attr("x", ox + 0.5).attr("y", oy + 0.5).attr("width", Math.max(0, width - 1)).attr("height", Math.max(0, cellH - 1))
-                    .attr("fill", settings.smBackground && !isHighContrast ? settings.smBackground : "none")
+                    .attr("fill", panelFill && !isHighContrast ? panelFill : "none")
                     .attr("stroke", settings.smBorder ? (isHighContrast ? fgHc : settings.smBorderColor) : "none");
             }
             const centred = settings.smTitleAlign === "center";
@@ -2035,7 +2067,8 @@ export class Visual implements IVisual {
             barOpacity, dim: look.dim ?? 0.25, rLo, rHi, rActLo, rActHi, rActive, shortcutsOn, step: (xDomain[1] - xDomain[0]) / effectiveBins, stroke: borderColor, strokeW: borderWidth,
             hc: isHighContrast, axisColor: effectiveAxisColor, gridColor: effectiveGridColor,
             accent: isHighContrast ? (this.pal().foregroundSelected?.value ?? "#FFFF00") : (settings.rangeColor || look.accent),
-            fmt: (v: number) => formatValue(v, formatStr), fs: settings.axisFontSize,
+            fmt: (v: number) => formatValue(v, formatStr), fs: settings.rangeFontSize,
+            ff: settings.rangeFont ? fontStack(settings.rangeFont) : (settings.axisFont ? fontStack(settings.axisFont) : (look.font || FONT_STACK)),
         };
         if (rangeOn) this.drawRange(g, rangeArgs);
         else if (shared?.range) { gridArgs = rangeArgs; gridPanels.push(rangeArgs.panels[0]); }
@@ -2050,11 +2083,11 @@ export class Visual implements IVisual {
 
         if (settings.showYLabel) {
             g.append("text").attr("transform", "rotate(-90)").attr("x", -plotH / 2).attr("y", -marginL + 12)
-                .attr("text-anchor", "middle").attr("font-size", settings.axisFontSize).attr("fill", effectiveAxisColor).text(this.t("UI_AxisY", "Count"));
+                .attr("text-anchor", "middle").attr("class", "hp-axis-title").attr("font-size", settings.axisTitleSize).attr("fill", effectiveAxisColor).text(this.t("UI_AxisY", "Count"));
         }
         if (settings.showXLabel) {
             g.append("text").attr("x", plotW / 2).attr("y", plotH + marginB0 - 6)
-                .attr("text-anchor", "middle").attr("font-size", settings.axisFontSize).attr("fill", effectiveAxisColor)
+                .attr("text-anchor", "middle").attr("class", "hp-axis-title").attr("font-size", settings.axisTitleSize).attr("fill", effectiveAxisColor)
                 .text(mainValueCol.source.displayName || this.t("UI_AxisX", "Value"));
         }
 
@@ -2119,7 +2152,7 @@ export class Visual implements IVisual {
                 .attr("stroke", effectiveMeanColor).attr("stroke-width", ibcs ? 2 : 1.5)
                 .attr("stroke-dasharray", meanDash || null!);
             withHalo(g.append("text").attr("x", mx + 4).attr("y", nextRefY())
-                .attr("fill", effectiveMeanColor).attr("font-size", settings.axisFontSize)
+                .attr("fill", effectiveMeanColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize)
                 .attr("font-weight", ibcs ? "600" : "normal")
                 .text(`μ ${formatValue(mean, formatStr)}`), effectiveMeanColor);
         }
@@ -2132,7 +2165,7 @@ export class Visual implements IVisual {
                 .attr("stroke", effectiveMedianColor).attr("stroke-width", 1.5)
                 .attr("stroke-dasharray", medianDash);
             withHalo(g.append("text").attr("x", mdx + 4).attr("y", nextRefY())
-                .attr("fill", effectiveMedianColor).attr("font-size", settings.axisFontSize).text(`M ${formatValue(median, formatStr)}`), effectiveMedianColor);
+                .attr("fill", effectiveMedianColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`M ${formatValue(median, formatStr)}`), effectiveMedianColor);
         }
 
         // P25 / P75 quartile lines
@@ -2141,7 +2174,7 @@ export class Visual implements IVisual {
             g.append("line").attr("x1", px25).attr("y1", 0).attr("x2", px25).attr("y2", plotH)
                 .attr("stroke", effectiveP25Color).attr("stroke-width", 1).attr("stroke-dasharray", "3,4");
             withHalo(g.append("text").attr("x", px25 + 4).attr("y", nextRefY())
-                .attr("fill", effectiveP25Color).attr("font-size", settings.axisFontSize).text(`Q1 ${formatValue(p25, formatStr)}`), effectiveP25Color);
+                .attr("fill", effectiveP25Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q1 ${formatValue(p25, formatStr)}`), effectiveP25Color);
         }
 
         if (settings.showP75 && p75 >= xDomain[0] && p75 <= xDomain[1]) {
@@ -2149,7 +2182,7 @@ export class Visual implements IVisual {
             g.append("line").attr("x1", px75).attr("y1", 0).attr("x2", px75).attr("y2", plotH)
                 .attr("stroke", effectiveP75Color).attr("stroke-width", 1).attr("stroke-dasharray", "3,4");
             withHalo(g.append("text").attr("x", px75 + 4).attr("y", nextRefY())
-                .attr("fill", effectiveP75Color).attr("font-size", settings.axisFontSize).text(`Q3 ${formatValue(p75, formatStr)}`), effectiveP75Color);
+                .attr("fill", effectiveP75Color).attr("class", "hp-ref").attr("font-size", settings.refFontSize).text(`Q3 ${formatValue(p75, formatStr)}`), effectiveP75Color);
         }
 
         // Benchmark line — user-defined vertical reference
@@ -2164,7 +2197,7 @@ export class Visual implements IVisual {
                     .attr("stroke", bmColor).attr("stroke-width", ibcs ? 2.5 : 2);
                 withHalo(g.append("text")
                     .attr("x", bmX + 4).attr("y", plotH - 6)
-                    .attr("fill", bmColor).attr("font-size", settings.axisFontSize)
+                    .attr("fill", bmColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize)
                     .attr("font-weight", ibcs ? "700" : "600")
                     .text(`${bmLabel}: ${formatValue(bv, formatStr)}`), bmColor);
             }
@@ -2224,7 +2257,7 @@ export class Visual implements IVisual {
                 withHalo(g.append("text")
                     .attr("x", tx).attr("y", Math.max(12, yScale(peakY) - 8))
                     .attr("text-anchor", tx < plotW * 0.3 ? "start" : tx > plotW * 0.7 ? "end" : "middle")
-                    .attr("fill", isHighContrast ? hcFg : settings.normalColor).attr("font-size", Math.max(this.fz(8), settings.axisFontSize - 1))
+                    .attr("fill", isHighContrast ? hcFg : settings.normalColor).attr("class", "hp-ref").attr("font-size", settings.refFontSize)
                     .attr("pointer-events", "none")
                     .text(this.tf("UI_NormalFlat", "Normal curve flat: data far from normal (σ = {0})", formatValue(std, formatStr))), settings.normalColor);
             }
@@ -2233,7 +2266,7 @@ export class Visual implements IVisual {
         // Stats panel (Pro only)
         // 1.6: el panel no puede tapar el gráfico. Si las seis líneas ocupan más del 40 % del alto, se queda con n, μ y M;
         // si ni así cabe (mosaicos pequeños), no se dibuja: las cifras siguen en el tooltip de cada barra.
-        const statsLh = settings.axisFontSize + 3;
+        const statsLh = settings.statsFontSize + 3;
         const statsFull = 6 * statsLh + 6 <= plotH * 0.4;
         const statsShort = !statsFull && 3 * statsLh + 6 <= plotH * 0.4;
         if (this.allow("statistics panel") && settings.showStats && plotW >= 260 && (statsFull || statsShort)) {
@@ -2244,17 +2277,22 @@ export class Visual implements IVisual {
                 `min = ${formatValue(dMin, formatStr)}`, `max = ${formatValue(dMax, formatStr)}`,
             ];
             const lines = statsFull ? all : all.slice(0, 3);
-            const px = plotW - 110, py = 8 + refTop;
+            const py = 8 + refTop;
             const lh = statsLh;
             const sg = g.append("g").attr("class", "hp-stats");
-            sg.append("rect").attr("x", px - 6).attr("y", py - 4).attr("width", 116).attr("height", lines.length * lh + 6)
+            const box = sg.append("rect").attr("y", py - 4).attr("height", lines.length * lh + 6)
                 .attr("fill", isHighContrast ? (this.pal().background?.value ?? "#000000") : settings.statsBgColor)
                 .attr("fill-opacity", isHighContrast ? 1 : Math.min(100, Math.max(0, settings.statsBgOpacity)) / 100)
                 .attr("rx", 4);
-            lines.forEach((line, i) => {
-                sg.append("text").attr("x", px).attr("y", py + i * lh + settings.axisFontSize)
-                    .attr("fill", isHighContrast ? hcFg : settings.statsColor).attr("font-size", settings.axisFontSize).attr("font-family", "monospace").text(line);
-            });
+            // 1.7: el ancho sale del texto (tamaño y fuente del panel), no de 116 px fijos.
+            const statsFamily = settings.statsFont ? fontStack(settings.statsFont) : "monospace";
+            const ts = lines.map((line, i) => sg.append("text").attr("y", py + i * lh + settings.statsFontSize)
+                .attr("fill", isHighContrast ? hcFg : settings.statsColor).attr("font-size", settings.statsFontSize)
+                .style("font-family", statsFamily).text(line));
+            const tw = Math.max(...ts.map(t => (t.node() as SVGTextElement).getComputedTextLength?.() || 0), settings.statsFontSize * 6);
+            const px = plotW - tw - 6;
+            ts.forEach(t => t.attr("x", px));
+            box.attr("x", px - 6).attr("width", tw + 12);
         }
 
         // 1.7, anotaciones (Pro): una nota por barra con nota, unida al punto exacto del valor de su fila.
@@ -2400,11 +2438,11 @@ export class Visual implements IVisual {
             // the clipped-axis notice so it does not sit on the last panel's axis title.
             legendBand = settings.showLegend
                 ? Math.max(this.fz(6), settings.legendFontSize || Math.max(8, settings.axisFontSize - 1)) + 18 : 0;
-            const bottomBand = rd.clamped ? 14 : 0;
+            const bottomBand = rd.clamped ? this.noticeFs + 4 : 0;
             bottomBandG = bottomBand;
             // One range bar for the grid, if the panels keep a readable height without its band.
             const gridShortcuts = settings.rangeShortcuts && width >= 380 && (this.isPro || this.proPreview);
-            const rangeBandH = 18 + 44 + (gridShortcuts ? 26 : 0);
+            const rangeBandH = 18 + 24 + Math.round(settings.rangeFontSize + 8) + (gridShortcuts ? Math.round(settings.rangeFontSize + 14) : 0);
             const gridRange = rangeAllowed && width >= 320
                 && (height - legendBand - bottomBand - rangeBandH - gapPx * (rows - 1)) / rows >= 110;
             if (gridRange) shared.range = readRange(gridRows, clamp, xd);
@@ -2446,7 +2484,12 @@ export class Visual implements IVisual {
         this.svg.selectAll(".hp-vl").style("font-family", settings.vlFont ? fontStack(settings.vlFont) : fAxis);
         this.svg.selectAll(".zone-labels text").style("font-family", settings.zLabelFont ? fontStack(settings.zLabelFont) : fAxis);
         this.svg.selectAll(".hp-sm-title").style("font-family", settings.smTitleFont ? fontStack(settings.smTitleFont) : fAxis);
-        this.svg.selectAll(".hp-stats text").style("font-family", "monospace");
+        const fOr = (v: string, fb: string) => v ? fontStack(v) : fb;
+        this.svg.selectAll(".hp-stats text").style("font-family", fOr(settings.statsFont, "monospace"));
+        this.svg.selectAll(".hp-axis-title, .hp-notice").style("font-family", fOr(settings.axisTitleFont, fAxis));
+        this.svg.selectAll(".hp-ref").style("font-family", fOr(settings.refFont, fAxis));
+        this.svg.selectAll(".hp-range text, .hp-chips text, .hp-range-sum").style("font-family", fOr(settings.rangeFont, fAxis));
+        this.lienzo.selectAll(".hp-range-input").style("font-family", fOr(settings.rangeFont, fAxis));
         this.svg.selectAll(".hp-note text").style("font-family", settings.annFont ? fontStack(settings.annFont) : fAxis);
         if (this.rangeFocus) {
             (this.svg.select(`.hp-handle-${this.rangeFocus}`).node() as HTMLElement | null)?.focus();
@@ -2486,7 +2529,8 @@ export class Visual implements IVisual {
         const rg = g.append("g").attr("class", "hp-range").attr("transform", `translate(0,${o.y})`);
         rg.append("line").attr("x1", 0).attr("x2", plotW).attr("stroke", o.axisColor).attr("stroke-opacity", 0.35).attr("stroke-width", 3).attr("stroke-linecap", "round");
         const seg = rg.append("line").attr("stroke", o.accent).attr("stroke-width", 3).attr("stroke-linecap", "round");
-        const label = rg.append("text").attr("y", 24).attr("font-size", Math.max(9, o.fs)).attr("fill", o.axisColor).attr("pointer-events", "none");
+        const inputH = Math.round(o.fs + 8);
+        const label = rg.append("text").attr("y", 13 + inputH * 0.55).attr("font-size", o.fs).style("font-family", o.ff).attr("fill", o.axisColor).attr("pointer-events", "none");
 
         const hit = rg.append("rect").attr("x", -8).attr("y", -10).attr("width", plotW + 16).attr("height", 20)
             .attr("fill", "transparent").style("cursor", "ew-resize").style("touch-action", "none");
@@ -2532,8 +2576,8 @@ export class Visual implements IVisual {
             const inp = this.lienzo.append("input").classed("hp-range-input", true)
                 .attr("type", "text").attr("inputmode", "decimal").attr("aria-label", aria).attr("placeholder", side === "lo" ? this.t("UI_Min", "Min") : this.t("UI_Max", "Max"))
                 .style("position", "absolute").style("left", `${o.left + x}px`).style("top", `${o.top + o.y + 13}px`)
-                .style("width", "62px").style("height", "20px").style("padding", "0 4px").style("box-sizing", "border-box")
-                .style("font-size", this.fz(11) + "px").style("font-family", "inherit").style("color", o.axisColor).style("background", "transparent")
+                .style("width", `${Math.round(62 * o.fs / 12)}px`).style("height", `${inputH}px`).style("padding", "0 4px").style("box-sizing", "border-box")
+                .style("font-size", o.fs + "px").style("font-family", o.ff).style("color", o.axisColor).style("background", "transparent")
                 .style("border", `1px solid ${o.axisColor}`).style("border-radius", "4px")
                 .style("text-align", side === "lo" ? "left" : "right").node() as HTMLInputElement;
             inp.value = on ? value : "";
@@ -2651,7 +2695,8 @@ export class Visual implements IVisual {
             for (const v of d) if (v >= c.lo && v <= c.hi) { a = Math.min(a, v); b = Math.max(b, v); }
             return [bound(a), bound(b)];
         };
-        const cg = g.append("g").attr("class", "hp-chips").attr("transform", `translate(0,${o.y + 44})`);
+        const cg = g.append("g").attr("class", "hp-chips").attr("transform", `translate(0,${o.y + 24 + inputH})`);
+        const chipH = Math.round(o.fs + 6), chipPad = Math.round(o.fs * 0.75);
         let cx = 0;
         const eps = (dom[1] - dom[0]) / 1000;
         for (const c of chips) {
@@ -2659,15 +2704,15 @@ export class Visual implements IVisual {
             const on = o.rActive && Math.abs(ca - o.rActLo) < eps && Math.abs(cb - o.rActHi) < eps;
             const b = cg.append("g").attr("transform", `translate(${cx},0)`).style("cursor", "pointer")
                 .attr("tabindex", 0).attr("role", "button").attr("aria-pressed", on ? "true" : "false").attr("aria-label", c.name);
-            const r = b.append("rect").attr("y", -2).attr("height", 18).attr("rx", 9)
+            const r = b.append("rect").attr("y", -2).attr("height", chipH).attr("rx", chipH / 2)
                 .attr("fill", on ? o.accent : "transparent").attr("stroke", on ? o.accent : o.axisColor).attr("stroke-opacity", on ? 1 : 0.5);
-            const t = b.append("text").attr("x", 9).attr("y", 11).attr("font-size", this.fz(10)).attr("fill", on ? (o.hc ? (this.pal().background?.value ?? "#000000") : "#FFFFFF") : o.axisColor).text(c.name);
+            const t = b.append("text").attr("x", chipPad).attr("y", chipH / 2 - 2 + o.fs * 0.35).attr("font-size", o.fs).style("font-family", o.ff).attr("fill", on ? (o.hc ? (this.pal().background?.value ?? "#000000") : "#FFFFFF") : o.axisColor).text(c.name);
             if (on && !o.hc) {
                 // Text on the accent: dark when the accent is light.
                 const n = parseInt(o.accent.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255));
                 t.attr("fill", lum > 150 ? "#111111" : "#FFFFFF");
             }
-            const w = ((t.node() as SVGTextElement).getComputedTextLength?.() ?? c.name.length * 6) + 18;
+            const w = ((t.node() as SVGTextElement).getComputedTextLength?.() ?? c.name.length * o.fs * 0.5) + 2 * chipPad;
             r.attr("width", w);
             const go = () => {
                 if (on) { this.clearSelection(); return; }
@@ -2685,8 +2730,8 @@ export class Visual implements IVisual {
             const parts = [this.tf("UI_RangeRows", "{0} rows", this.fmtInt(inRange.length)),
                 this.tf("UI_ZoneRows", "{0} of rows", this.pct(100 * inRange.length / Math.max(1, o.rows.length)))];
             if (o.sum > 0 && sum >= 0) parts.push(this.tf("UI_ZoneValue", "{0} of value", this.pct(100 * sum / o.sum)));
-            const line = g.append("text").attr("x", plotW).attr("y", o.y + 55).attr("text-anchor", "end")
-                .attr("font-size", this.fz(10)).attr("font-weight", "600").attr("fill", o.axisColor).text(parts.join(" · "));
+            const line = g.append("text").attr("class", "hp-range-sum").attr("x", plotW).attr("y", o.y + 24 + inputH + o.fs - 1).attr("text-anchor", "end")
+                .attr("font-size", o.fs).style("font-family", o.ff).attr("font-weight", "600").attr("fill", o.axisColor).text(parts.join(" · "));
             if (((line.node() as SVGTextElement).getComputedTextLength?.() ?? 0) > plotW - cx - 8) line.text(parts.slice(1).join(" · "));
             if (((line.node() as SVGTextElement).getComputedTextLength?.() ?? 0) > plotW - cx - 8) line.remove();
         }
@@ -2860,7 +2905,8 @@ export class Visual implements IVisual {
     /** Rangos de los números que viajan: lo que se pega fuera de rango se ignora. */
     private static readonly FORMATO_RANGO: Record<string, [number, number]> = {
         "histogram.barOpacity": [0, 100], "histogram.borderWidth": [0, 10], "histogram.barGap": [0, 30],
-        "axes.fontSize": [5, 40], "legend.fontSize": [0, 40], "valueLabels.fontSize": [5, 40], "zones.labelSize": [0, 40],
+        "axes.fontSize": [5, 40], "axes.titleFontSize": [5, 40], "statistics.labelFontSize": [5, 40], "statistics.statsFontSize": [5, 40],
+        "rangeBar.fontSize": [5, 40], "annotations.fontSize": [5, 40], "annotations.maxNotes": [0, 12], "stripPlot.dotSize": [1, 6], "stripPlot.opacity": [0, 100], "legend.fontSize": [0, 40], "valueLabels.fontSize": [5, 40], "zones.labelSize": [0, 40],
         "zones.labelBgOpacity": [0, 100], "statistics.statsBgOpacity": [0, 100], "statistics.labelBgOpacity": [0, 100],
         "smallMultiples.columns": [0, 36], "smallMultiples.gap": [0, 60], "smallMultiples.titleFontSize": [5, 40],
     };
@@ -3235,6 +3281,8 @@ export class Visual implements IVisual {
                 card("rangeBar_card", "Range bar", [
                     tog("range_show", "Show range bar", "rangeBar", "show", s.rangeShow),
                     tog("range_short", lbl("Shortcuts and summary"), "rangeBar", "shortcuts", s.rangeShortcuts),
+                    num("range_size", "Font size", "rangeBar", "fontSize", s.rangeFontSize),
+                    fnt("range_font", "Font", "rangeBar", "fontFamily", s.rangeFont),
                     col("range_color", "Range colour", "rangeBar", "color", s.rangeColor || (STYLES[s.template]?.accent ?? STYLES.classic.accent)),
                     col("range_in", lbl("Bars inside the range"), "rangeBar", "inColor", s.rangeInColor || s.barColor),
                     col("range_out", lbl("Bars outside the range"), "rangeBar", "outColor", s.rangeOutColor || s.gridColor),
@@ -3258,6 +3306,10 @@ export class Visual implements IVisual {
                     col("statsColor",  lbl("Stats text color"),  "statistics", "statsColor",  s.statsColor),
                     col("statsBg",     lbl("Stats panel background"), "statistics", "statsBgColor", s.statsBgColor),
                     num("statsBgOp",   lbl("Stats panel opacity %"),  "statistics", "statsBgOpacity", s.statsBgOpacity),
+                    num("refSize",     "Line label font size",   "statistics", "labelFontSize", s.refFontSize),
+                    fnt("refFont",     "Line label font",        "statistics", "labelFontFamily", s.refFont),
+                    num("statsSize",   lbl("Stats panel font size"), "statistics", "statsFontSize", s.statsFontSize),
+                    fnt("statsFont",   lbl("Stats panel font"),  "statistics", "statsFontFamily", s.statsFont || "Consolas"),
                     col("labelBg",     "Label background",        "statistics", "labelBgColor", s.labelBgColor),
                     num("labelBgOp",   "Label background opacity %", "statistics", "labelBgOpacity", s.labelBgOpacity),
                 ]),
@@ -3307,6 +3359,10 @@ export class Visual implements IVisual {
                     col("strip_col",  lbl("Dot color"),                 "stripPlot", "color",   s.stripColor || s.barColor),
                     num("strip_op",   lbl("Opacity % (0 = automatic)"), "stripPlot", "opacity", s.stripOpacity),
                 ]),
+                card("background_card", "Background", [
+                    col("bg_color", "Color (empty = style)", "background", "color", s.bgColor),
+                    tog("bg_transparent", "Transparent (no background)", "background", "transparent", s.bgTransparent),
+                ]),
                 card("ibcs_card", "IBCS", [
                     tog("ibcs_mode", "IBCS mode", "ibcs", "mode", s.ibcsMode),
                 ]),
@@ -3315,6 +3371,8 @@ export class Visual implements IVisual {
                     col("gridColor",  "Grid color",   "axes", "gridColor",  s.gridColor),
                     num("fontSize",   "Font size",    "axes", "fontSize",   s.axisFontSize),
                     fnt("axisFont",   "Font",         "axes", "fontFamily", s.axisFont),
+                    num("axisTitleSize", "Title font size", "axes", "titleFontSize", s.axisTitleSize),
+                    fnt("axisTitleFont", "Title font",      "axes", "titleFontFamily", s.axisTitleFont),
                     tog("showXLabel", "Show X label", "axes", "showXLabel", s.showXLabel),
                     tog("showYLabel", "Show Y label", "axes", "showYLabel", s.showYLabel),
                 ]),

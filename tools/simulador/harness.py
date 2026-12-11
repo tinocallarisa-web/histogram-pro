@@ -156,7 +156,7 @@ async def main():
         await pg.close()
 
         print("Panel de estadísticas según el tamaño")
-        for nm, (W, H, esperado) in {"mosaico": (340, 130, 3), "pequeno": (360, 170, 0), "grande": (900, 520, 6)}.items():   # 1.7: encoge entero; en 360x170 manda la barra de rango
+        for nm, (W, H, esperado) in {"mosaico": (340, 130, 0), "pequeno": (360, 170, 0), "grande": (900, 520, 6)}.items():   # 1.7: encoge entero; la nota de recorte tiene franja propia y en 360x170 manda la barra de rango
             pg = await page(b, "sim_pro", dv({"statistics": {"showStats": True}}), W, H, name=f"11_stats_{nm}")
             nl = await pg.evaluate("() => document.querySelectorAll('.hp-stats text').length")
             check(f"panel de estadísticas en {W}x{H}: {esperado} líneas (no tapa el gráfico)", nl == esperado, str(nl))
@@ -238,6 +238,33 @@ async def main():
         check("tira con 12.000 filas: tope de 5.000 puntos", st == 5000, str(st))
         await pg.close()
         pg = await page(b, "sim_pro", dv({"stripPlot": {"show": True}}), 456, 264, name="26_tira_pequeno")
+        await pg.close()
+        objs = {"statistics": {"showP25": True, "labelFontSize": 14, "labelFontFamily": "Georgia", "statsFontSize": 12, "statsFontFamily": "Arial"},
+                "axes": {"titleFontSize": 14, "titleFontFamily": "Verdana"}, "rangeBar": {"fontSize": 12, "fontFamily": "Tahoma"}}
+        pg = await page(b, "sim_pro", dv(objs), 900, 600, name="27_tamanos_y_fuentes")
+        r = await pg.evaluate("""() => { const cs = s => { const e = document.querySelector(s); return e ? [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).fontFamily] : null; };
+            const box = document.querySelector('.hp-stats rect'), txt = Array.from(document.querySelectorAll('.hp-stats text'));
+            const maxW = Math.max(...txt.map(t => t.getComputedTextLength()));
+            return { ref: cs('.hp-ref'), stats: cs('.hp-stats text'), title: cs('.hp-axis-title'), chip: cs('.hp-chips text'),
+                     chipH: +document.querySelector('.hp-chips rect').getAttribute('height'), boxW: +box.getAttribute('width'), maxW,
+                     input: getComputedStyle(document.querySelector('.hp-range-input')).fontSize + ' ' + getComputedStyle(document.querySelector('.hp-range-input')).fontFamily }; }""")
+        check("etiquetas de línea: 14 pt Georgia", r["ref"] and abs(r["ref"][0] - 18.67) < 0.1 and "Georgia" in r["ref"][1], str(r["ref"]))
+        check("panel de estadísticas: 12 pt Arial y la caja abarca el texto", r["stats"] and abs(r["stats"][0] - 16) < 0.1 and "Arial" in r["stats"][1] and r["boxW"] >= r["maxW"], str(r))
+        check("título de eje: 14 pt Verdana", r["title"] and abs(r["title"][0] - 18.67) < 0.1 and "Verdana" in r["title"][1], str(r["title"]))
+        check("barra de rango: 12 pt Tahoma en atajos y mínimo/máximo; atajo más alto", r["chip"] and abs(r["chip"][0] - 16) < 0.1 and "Tahoma" in r["chip"][1] and r["chipH"] == 22 and "16px" in r["input"] and "Tahoma" in r["input"], str(r))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"style": {"template": "ledger"}, "smallMultiples": {"columns": 2}}, panel=True), 900, 520, name="28_fondo_tarjetas_estilo")
+        f = await pg.evaluate("() => [Array.from(document.querySelectorAll('.hp-sm-panel')).map(r => r.getAttribute('fill')), !!document.querySelector('svg > rect[width=\"900\"]')]")
+        check("small multiples sin elegir fondo: el del estilo en cada tarjeta, el visual sin fondo", f[0] and all(x == "#FBF8EF" for x in f[0]) and not f[1], str(f))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"style": {"template": "ledger"}, "background": {"color": {"solid": {"color": "#E6E6E6"}}},
+                                         "smallMultiples": {"background": {"solid": {"color": "#FFFFFF"}}}}, panel=True), 900, 520, name="29_fondo_independiente")
+        f = await pg.evaluate("() => [document.querySelector('.hp-bg') && document.querySelector('.hp-bg').getAttribute('fill'), Array.from(document.querySelectorAll('.hp-sm-panel')).map(r => r.getAttribute('fill'))]")
+        check("fondo del visual y de las tarjetas independientes", f[0] == "#E6E6E6" and f[1] and all(x == "#FFFFFF" for x in f[1]), str(f))
+        await pg.close()
+        pg = await page(b, "sim_pro", dv({"style": {"template": "ledger"}, "background": {"transparent": True}}), 900, 520)
+        f = await pg.evaluate("() => !!document.querySelector('.hp-bg') || !!document.querySelector('svg > rect[width=\"900\"]')")
+        check("Transparente: sin fondo aunque el estilo tenga", not f)
         await pg.close()
         pg = await page(b, "sim_pro", dv({"style": {"copyFormat": True}}), 900, 520, view=0)
         on = await pg.evaluate("() => !!document.querySelector('.tcviz-fmt, .tcviz-plantilla, [class*=formato]')")

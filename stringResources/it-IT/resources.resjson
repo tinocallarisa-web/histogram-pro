@@ -211,5 +211,16 @@
   "Prop_stripPlot_dotSize": "Dimensione punti",
   "Prop_stripPlot_color": "Colore punti",
   "Prop_stripPlot_opacity": "Opacità % (0 = automatica)",
-  "Feat_strip": "striscia di punti"
+  "Feat_strip": "striscia di punti",
+  "Prop_axes_titleFontSize": "Dimensione carattere titolo",
+  "Prop_axes_titleFontFamily": "Carattere del titolo",
+  "Prop_statistics_labelFontSize": "Dimensione carattere etichette linee",
+  "Prop_statistics_labelFontFamily": "Carattere etichette linee",
+  "Prop_statistics_statsFontSize": "Dimensione carattere pannello statistiche",
+  "Prop_statistics_statsFontFamily": "Carattere pannello statistiche",
+  "Prop_rangeBar_fontSize": "Dimensione carattere",
+  "Prop_rangeBar_fontFamily": "Carattere",
+  "Obj_background": "Sfondo",
+  "Prop_background_color": "Colore (vuoto = stile)",
+  "Prop_background_transparent": "Trasparente (nessuno sfondo)"
 }
